@@ -127,6 +127,7 @@ jobs:
           path: |
             release/*.exe
             release/*.exe.blockmap
+            release/latest.yml
           if-no-files-found: error
 
   release:
@@ -152,6 +153,9 @@ jobs:
           ls -la artifacts
           test -f "artifacts/Anatomie-Lernseite-Setup-$VERSION.exe"
           test -f "artifacts/Anatomie-Lernseite-Web-$VERSION.zip"
+          # Ohne latest.yml findet die installierte App keine Updates.
+          grep -qx "version: $VERSION" artifacts/latest.yml
+          grep -qF "Anatomie-Lernseite-Setup-$VERSION.exe" artifacts/latest.yml
           {
             echo "### Release ${{ needs.detect.outputs.tag }}${{ inputs.dry_run && ' (Probelauf – nicht veröffentlicht)' || '' }}"
             echo '```'
@@ -170,6 +174,7 @@ jobs:
           files: |
             artifacts/*.exe
             artifacts/*.exe.blockmap
+            artifacts/latest.yml
             artifacts/*.zip
             artifacts/SHA256SUMS.txt
           fail_on_unmatched_files: true

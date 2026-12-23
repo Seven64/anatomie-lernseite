@@ -27,7 +27,7 @@ findet das bestehende Release und beendet den Lauf).
 | `detect` | Ubuntu | liest die Version aus `package.json`, prüft, ob `vX.Y.Z` schon veröffentlicht ist |
 | `verify` | Ubuntu | Typecheck, Tests, Daten-Check; Release-Notes nennen die Version |
 | `web` | Ubuntu | `Anatomie-Lernseite-Web-<version>.zip` aus `dist/` |
-| `windows` | Windows | `Anatomie-Lernseite-Setup-<version>.exe` (+ `.blockmap`) per electron-builder |
+| `windows` | Windows | `Anatomie-Lernseite-Setup-<version>.exe` (+ `.blockmap` und `latest.yml` für das Auto-Update) per electron-builder |
 | `release` | Ubuntu | `SHA256SUMS.txt`, Tag + GitHub-Release mit `RELEASE_NOTES.md` als Text |
 
 Über „Run workflow“ (`workflow_dispatch`) lässt sich der Lauf manuell starten. Standardmäßig
