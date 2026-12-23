@@ -4,15 +4,18 @@
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
 }
 
 .profile-stat {
   text-align: center;
   padding: var(--spacing-3);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+}
+
+.profile-stat + .profile-stat {
+  border-left: 1px solid var(--border);
 }
 
 .profile-stat-value {
@@ -43,6 +46,15 @@
   gap: var(--spacing-2);
 }
 
+.structure-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 .structure-name-row {
   display: flex;
   align-items: baseline;
@@ -62,9 +74,6 @@
   font-weight: 500;
 }
 
-.structure-latin {
-  font-style: italic;
-}
 
 .structure-meta {
   display: flex;
@@ -91,12 +100,10 @@
 }
 
 .structure-system-badge {
-  display: inline-block;
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: capitalize;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
 }
 
 .structure-actions {

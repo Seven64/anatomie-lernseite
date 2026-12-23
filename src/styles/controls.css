@@ -6,14 +6,15 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-2);
-  padding: var(--spacing-2) var(--spacing-4);
-  border: none;
+  min-height: 40px;
+  padding: var(--spacing-1) var(--spacing-4);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-family: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
+  line-height: var(--line-height-tight);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -33,14 +34,14 @@
 }
 
 .btn-secondary {
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
   color: var(--fg-primary);
-  border: 1px solid var(--border);
+  border-color: var(--border-light);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--bg-hover);
-  border-color: var(--border-light);
+  border-color: var(--border-control);
 }
 
 .btn-danger {
@@ -50,6 +51,18 @@
 
 .btn-danger:hover:not(:disabled) {
   filter: brightness(1.1);
+}
+
+/* Zerstörende Aktion neben anderen Knöpfen: erst beim Überfahren betont. */
+.btn-danger-quiet {
+  background: transparent;
+  color: var(--accent-danger);
+  border-color: color-mix(in srgb, var(--accent-danger) 45%, transparent);
+}
+
+.btn-danger-quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-danger) 10%, transparent);
+  border-color: var(--accent-danger);
 }
 
 .btn-success {
@@ -82,6 +95,25 @@
   margin-bottom: var(--spacing-4);
 }
 
+.form-group label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 32px;
+  color: var(--fg-primary);
+}
+
+.form-group input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-primary);
+}
+
+.form-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-primary);
+}
+
 .form-group label {
   display: block;
   margin-bottom: var(--spacing-1);
@@ -92,14 +124,14 @@
 
 .select, .search-input, .textarea {
   width: 100%;
+  min-height: 40px;
   padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
   color: var(--fg-primary);
-  font-family: inherit;
   font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .select:focus, .search-input:focus, .textarea:focus {
@@ -116,4 +148,50 @@
 .textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+::placeholder {
+  color: var(--fg-muted);
+  opacity: 1;
+}
+
+/* Umschalter mit zwei gleichrangigen Ansichten */
+.segmented,
+.quiz-mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-active);
+}
+
+.segmented-item,
+.quiz-mode-switch .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--spacing-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented-item:hover,
+.quiz-mode-switch .btn:hover:not(:disabled) {
+  color: var(--fg-primary);
+  background: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
+}
+
+.segmented-item.active,
+.quiz-mode-switch .btn[aria-pressed="true"],
+.quiz-mode-switch .btn[aria-pressed="true"]:hover {
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
 }

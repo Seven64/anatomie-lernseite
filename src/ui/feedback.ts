@@ -1,4 +1,5 @@
 import { escapeHtml } from "../utils/text";
+import { UI } from "../i18n/de";
 
 export type ToastType = "success" | "error" | "warning";
 
@@ -16,7 +17,7 @@ export function showToast(message: string, type: ToastType = "success"): void {
   toast.setAttribute("role", type === "error" ? "alert" : "status");
   toast.innerHTML = `
     <span class="toast-message">${escapeHtml(message)}</span>
-    <button class="toast-close" aria-label="Schließen">${CLOSE_ICON}</button>
+    <button class="toast-close" aria-label="${UI.closeLabel}">${CLOSE_ICON}</button>
   `;
   toast.querySelector(".toast-close")!.addEventListener("click", () => toast.remove());
   document.body.appendChild(toast);

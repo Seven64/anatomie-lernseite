@@ -4,6 +4,41 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.3.0] – 2026-12-23
+
+### Hinzugefügt
+- Deutsche Fachbegriffe (`nameDe`) für alle 5.456 Strukturen (3.028 Basisnamen), Termlisten in
+  `data/terms-de/`, Übernahme mit `scripts/apply-german.js`; Deutsch ist die Standardsprache.
+- Deutsche Namen für die Gruppen im Strukturbaum (`src/ui/groupNames.ts`).
+- Suche und Freitext-Antworten berücksichtigen Deutsch, Latein und Englisch.
+- Einheitliche Linien-Icons und Leerzustände (`src/ui/icons.ts`), Designregeln in `docs/DESIGN.md`.
+- Tests gegen englische Reste in deutschen Namen sowie Browser-Tests für die Handy-Ansicht.
+
+### Geändert
+- Überarbeitete Oberfläche in Hell und Dunkel: eine Akzentfarbe, Textkontrast mindestens 4,5:1,
+  kompaktere Statistik, zentrierte Karteikarten, Ergebnisse mit Farbe, Zeichen und Text.
+- Handy-Layout: alle Lernmodi in der Kopfzeile, Seitenleiste startet eingeklappt,
+  Tippflächen in der Kopfzeile mindestens 44 px.
+- Info-Panel und Karteikarten zeigen zuerst den deutschen Namen.
+- UI-Texte zentral in `src/i18n/de.ts`, durchgängig in Du-Anrede.
+
+### Behoben
+- Fehler beim Verlassen eines Quiz oder schnellen Moduswechsel, während noch geladen wird.
+- „links/rechts“ sowie Ursprung/Ansatz fehlten bei deutschen Namen.
+- Zu kleine Symbole für Thema und Einstellungen in der Kopfzeile.
+- Zerdrückte Kopfzeile auf schmalen Geräten.
+
+## [1.2.0] – 2026-11-27
+
+### Hinzugefügt
+- Freie Kamerasteuerung für Maus, Touchpad und Touchscreen.
+- 291 bisher fehlende Strukturen in Strukturbaum, Suche und Quiz.
+- Automatische Updates in der Windows-App.
+
+### Behoben
+- Desktop-App: Lernfortschritt, Notizen und Einstellungen bleiben nach einem Neustart erhalten.
+- Quiz und Kopfzeile sind auch in kleinen Fenstern vollständig sichtbar.
+
 ## [1.1.0] – 2026-11-26
 
 ### Hinzugefügt
@@ -63,5 +98,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 Erste veröffentlichte Version mit Atlas, Quiz-Modi, Karteikarten, Fortschritt,
 Notizen sowie Windows-Installer und GitHub-Pages-Deployment.
 
+[1.3.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Seven64/anatomie-lernseite/releases/tag/v1.0.0

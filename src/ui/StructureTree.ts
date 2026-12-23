@@ -14,6 +14,9 @@ import {
   matchLayerFilter,
   parentGroupLabel,
 } from "./treeModel";
+import { GroupNameLookup, createGroupNameLookup } from "./groupNames";
+import { renderIcon } from "./icons";
+import { UI } from "../i18n/de";
 
 export interface TreeCallbacks {
   onSelect: (id: string) => void;
@@ -36,6 +39,7 @@ export class StructureTree {
   private systemOpacities = new Map<BodySystem, number>();
   private structureVisibility = new Map<string, boolean>();
   private events: AbortController | null = null;
+  private groupNames: GroupNameLookup | null = null;
   readonly cutting = new CuttingControls();
   readonly layers = new LayerControls();
 
@@ -67,8 +71,8 @@ export class StructureTree {
 
     this.container.innerHTML = `
       <div class="tree-overview">
-        <span>Systeme und Gewebe</span>
-        <span>${structures.length.toLocaleString("de-DE")} Strukturen</span>
+        <span>${UI.treeOverviewSystems}</span>
+        <span>${structures.length.toLocaleString("de-DE")} ${UI.structuresCountSuffix}</span>
       </div>
       ${this.cutting.render()}
       ${systems.map(system => this.renderSystem(system)).join("")}
@@ -86,13 +90,13 @@ export class StructureTree {
     return `
       <section class="tree-group${layered ? " tree-group-layered" : ""}" data-system="${system}">
         <div class="tree-group-header">
-          <input type="checkbox" class="tree-group-visibility" data-system="${system}" ${this.systemVisibility.get(system) ? "checked" : ""} aria-label="${label} einblenden">
+          <input type="checkbox" class="tree-group-visibility" data-system="${system}" ${this.systemVisibility.get(system) ? "checked" : ""} aria-label="${label} ${UI.showSuffix}">
           <div class="tree-group-color" style="background: ${this.settingsManager.getSystemColor(system)}"></div>
           <button type="button" class="tree-group-toggle" aria-expanded="false">
             <span class="tree-group-name">${label}</span>
             <span class="tree-group-count">${structures.length.toLocaleString("de-DE")}</span>
           </button>
-          ${layered ? "" : `<input type="range" class="tree-group-opacity" data-system="${system}" min="0" max="100" step="1" value="${opacity}" aria-label="${label} Deckkraft" title="${label} Deckkraft">`}
+          ${layered ? "" : `<input type="range" class="tree-group-opacity" data-system="${system}" min="0" max="100" step="1" value="${opacity}" aria-label="${label} ${UI.opacitySuffix}" title="${label} ${UI.opacitySuffix}">`}
         </div>
         ${layered ? this.layers.render(system) : ""}
         <div class="tree-group-children" hidden></div>
@@ -212,6 +216,9 @@ export class StructureTree {
       const matches = lower && !labelMatches
         ? structures.filter(structure =>
           this.settingsManager.getLabel(structure).toLowerCase().includes(lower) ||
+          structure.nameLatin.toLowerCase().includes(lower) ||
+          (structure.nameDe?.toLowerCase().includes(lower) ?? false) ||
+          (structure.nameEn?.toLowerCase().includes(lower) ?? false) ||
           structure.id.toLowerCase().includes(lower))
         : [];
       const visible = !lower || labelMatches || matches.length > 0;
@@ -225,7 +232,7 @@ export class StructureTree {
         children.dataset.rendered = "true";
         const remaining = labelMatches ? 0 : matches.length - FILTER_RESULT_LIMIT;
         if (remaining > 0) {
-          children.insertAdjacentHTML("beforeend", `<p class="tree-result-limit">Bitte Suche eingrenzen. Weitere Treffer: ${remaining}+</p>`);
+          children.insertAdjacentHTML("beforeend", `<p class="tree-result-limit">${UI.searchLimitPrefix} ${remaining}+</p>`);
         }
       } else if (!lower) {
         this.setGroupExpanded(group, false);
@@ -241,7 +248,7 @@ export class StructureTree {
       const ids = matchLayerFilter(structures, layer);
       return `
         <label class="tree-layer">
-          ${this.renderVisibilityCheckbox(ids, `${layer.label} einblenden`)}
+          ${this.renderVisibilityCheckbox(ids, `${layer.label} ${UI.showSuffix}`)}
           <span>${layer.label}</span>
           <span class="tree-layer-count">${ids.length}</span>
         </label>`;
@@ -262,21 +269,22 @@ export class StructureTree {
     const { subgroups, individual } = groupArea(system, structures, parentCounts);
     const subgroupHtml = subgroups
       .map(subgroup => ({
-        label: parentGroupLabel(subgroup.parentId, this.dataManager.getStructureSync(subgroup.parentId), label),
+        label: this.germanGroupName(subgroup.parentId)
+          ?? parentGroupLabel(subgroup.parentId, this.dataManager.getStructureSync(subgroup.parentId), label),
         structures: subgroup.structures,
       }))
       .sort((a, b) => a.label.localeCompare(b.label, "de"))
       .map(subgroup => this.renderSubgroup(subgroup.label, subgroup.structures, expanded))
       .join("");
     const individualHtml = individual.length > MAX_INDIVIDUAL_ITEMS
-      ? this.renderSubgroup("Weitere Einzelstrukturen", individual, expanded)
+      ? this.renderSubgroup(UI.moreSingleStructures, individual, expanded)
       : this.renderItems(individual);
     const title = areaLabel(system, region);
 
     return `
       <section class="tree-area">
         <div class="tree-area-header">
-          ${this.renderVisibilityCheckbox(structures.map(structure => structure.id), `${title} einblenden`)}
+          ${this.renderVisibilityCheckbox(structures.map(structure => structure.id), `${title} ${UI.showSuffix}`)}
           <button type="button" class="tree-area-toggle" aria-expanded="${expanded}">
             <span class="tree-area-name">${escapeHtml(title)}</span>
             <span class="tree-group-count">${structures.length.toLocaleString("de-DE")}</span>
@@ -286,11 +294,18 @@ export class StructureTree {
       </section>`;
   }
 
+  /** Gruppen ohne eigene Struktur tragen nur eine englische Kennung – in der deutschen Ansicht übersetzen. */
+  private germanGroupName(parentId: string): string | undefined {
+    if (this.settingsManager.get("labelLanguage") !== "de" || this.dataManager.getStructureSync(parentId)) return undefined;
+    this.groupNames ??= createGroupNameLookup(this.dataManager.getAllStructures());
+    return this.groupNames(parentId);
+  }
+
   private renderSubgroup(label: string, structures: Structure[], expanded: boolean): string {
     return `
       <section class="tree-subgroup">
         <div class="tree-subgroup-header">
-          ${this.renderVisibilityCheckbox(structures.map(structure => structure.id), `${label} einblenden`)}
+          ${this.renderVisibilityCheckbox(structures.map(structure => structure.id), `${label} ${UI.showSuffix}`)}
           <button type="button" class="tree-subgroup-toggle" aria-expanded="${expanded}">
             <span class="tree-subgroup-name">${escapeHtml(label)}</span>
             <span class="tree-group-count">${structures.length.toLocaleString("de-DE")}</span>
@@ -308,11 +323,11 @@ export class StructureTree {
           const id = escapeHtml(structure.id);
           return `
             <div class="tree-item" data-id="${id}">
-              <input type="checkbox" class="tree-item-visibility" ${this.isVisible(structure.id) ? "checked" : ""} aria-label="${label} einblenden">
+              <input type="checkbox" class="tree-item-visibility" ${this.isVisible(structure.id) ? "checked" : ""} aria-label="${label} ${UI.showSuffix}">
               <span class="tree-item-name">${label}</span>
               <div class="tree-item-actions">
-                <button class="btn-icon add-note" title="Notiz hinzufügen" data-id="${id}">📝</button>
-                <button class="btn-icon add-bookmark" title="Lesezeichen" data-id="${id}">🔖</button>
+                <button class="btn-icon add-note" title="${UI.addNoteButton}" aria-label="${UI.addNoteButton}" data-id="${id}">${renderIcon("note", 16)}</button>
+                <button class="btn-icon add-bookmark" title="${UI.bookmarksWord}" aria-label="${UI.bookmarksWord}" data-id="${id}">${renderIcon("bookmark", 16)}</button>
               </div>
             </div>`;
         }).join("")}

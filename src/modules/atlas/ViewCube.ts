@@ -80,9 +80,9 @@ export class ViewCube {
   /** Farben aus den CSS-Variablen übernehmen (Hell/Dunkel). */
   applyTheme(): void {
     const face = readCssColor("--bg-secondary", "#ffffff");
-    const text = readCssColor("--fg-primary", "#202943");
-    const border = readCssColor("--border-light", "#cbd6e6");
-    const accent = readCssColor("--accent-primary", "#594bd2");
+    const text = readCssColor("--fg-primary", "#16262b");
+    const border = readCssColor("--border-light", "#b9c9cb");
+    const accent = readCssColor("--accent-primary", "#0d6672");
     this.cube.material.forEach((material, index) => {
       material.map?.dispose();
       material.map = createLabelTexture(FACES[index].label, face, text, border);

@@ -8,6 +8,7 @@ import {
   formatProgress,
   keyboardStep,
 } from "../modules/atlas/cuttingMath";
+import { UI } from "../i18n/de";
 
 export type CuttingPlaneChangeCallback = (axis: CuttingAxis, enabled: boolean, progress: number) => void;
 type AxisState = { enabled: boolean; progress: number };
@@ -37,13 +38,13 @@ export class CuttingControls {
     return `
       <details class="cut-controls" open>
         <summary class="cut-controls-summary">
-          <span>Modell schneiden</span>
-          <span class="cut-controls-hint">3 Achsen</span>
+          <span>${UI.cuttingTitle}</span>
+          <span class="cut-controls-hint">${UI.cuttingAxesHint}</span>
         </summary>
         <div class="cut-controls-body">
-          <p class="cut-controls-description">Die Ebene blendet eine Seite aus. Feinjustierung: Pfeiltasten (0,1 %), mit <kbd>Umschalt</kbd> 0,01 % bzw. langsames Ziehen.</p>
+          <p class="cut-controls-description">${UI.cuttingHelpPrefix} <kbd>${UI.shiftKeyLabel}</kbd> ${UI.cuttingHelpSuffix}</p>
           ${CUTTING_AXES.map(({ axis, label }) => this.renderAxis(axis, label)).join("")}
-          <button type="button" class="cut-reset">Schnitte zurücksetzen</button>
+          <button type="button" class="cut-reset">${UI.resetCutsButton}</button>
         </div>
       </details>`;
   }
@@ -60,13 +61,13 @@ export class CuttingControls {
           <output class="cut-axis-value" for="cut-progress-${axis}">${formatProgress(state.progress)}</output>
         </div>
         <div class="cut-axis-controls">
-          <button type="button" class="cut-step" data-axis="${axis}" data-step="-${CUT_STEP}" aria-label="${label}: 0,1 Prozent zurück" title="−0,1 % (Umschalt: −0,01 %)">−</button>
+          <button type="button" class="cut-step" data-axis="${axis}" data-step="-${CUT_STEP}" aria-label="${label}: ${UI.cutStepBackSuffix}" title="${UI.cutStepBackTitle}">−</button>
           <input type="range" class="cut-axis-progress" data-axis="${axis}" id="cut-progress-${axis}"
             min="0" max="100" step="${CUT_FINE_STEP}" value="${state.progress}"
-            aria-label="${label}, Schnittposition" aria-valuetext="${formatProgress(state.progress)}">
-          <button type="button" class="cut-step" data-axis="${axis}" data-step="${CUT_STEP}" aria-label="${label}: 0,1 Prozent vor" title="+0,1 % (Umschalt: +0,01 %)">+</button>
+            aria-label="${label}, ${UI.cutPositionLabel}" aria-valuetext="${formatProgress(state.progress)}">
+          <button type="button" class="cut-step" data-axis="${axis}" data-step="${CUT_STEP}" aria-label="${label}: ${UI.cutStepForwardSuffix}" title="${UI.cutStepForwardTitle}">+</button>
           <input type="number" class="cut-axis-number" data-axis="${axis}" min="0" max="100" step="${CUT_FINE_STEP}"
-            value="${state.progress}" inputmode="decimal" aria-label="${label}, Schnittposition in Prozent">
+            value="${state.progress}" inputmode="decimal" aria-label="${label}, ${UI.cutPositionPercentLabel}">
         </div>
       </div>`;
   }

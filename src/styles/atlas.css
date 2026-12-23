@@ -2,11 +2,11 @@
    Cutting controls and interaction polish
    --------------------------------------------------------------------------- */
 .cut-controls {
-  margin: 0 0 var(--spacing-3);
+  margin: 0 0 var(--spacing-2);
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--bg-tertiary);
+  background: var(--bg-primary);
 }
 
 .cut-controls-summary {
@@ -50,14 +50,15 @@
 
 .cut-controls-body {
   display: grid;
-  gap: var(--spacing-3);
-  padding: 0 var(--spacing-3) var(--spacing-3);
+  gap: var(--spacing-1);
+  padding: 0 var(--spacing-2) var(--spacing-3);
 }
 
 .cut-controls-description {
+  padding: 0 var(--spacing-2) var(--spacing-1);
   color: var(--fg-muted);
   font-size: var(--font-size-xs);
-  line-height: var(--line-height-normal);
+  line-height: 1.4;
 }
 
 .cut-axis {
@@ -96,9 +97,9 @@
 
 .cut-axis-controls {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 22px 58px;
+  grid-template-columns: 28px minmax(0, 1fr) 28px 60px;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: 6px;
 }
 
 .cut-axis-enabled {
@@ -131,8 +132,11 @@
 }
 
 .cut-step {
-  width: 22px;
-  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
@@ -152,6 +156,7 @@
 .cut-axis-number {
   width: 100%;
   min-width: 0;
+  height: 28px;
   padding: 2px 4px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
@@ -168,11 +173,16 @@
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .cut-reset {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   justify-self: start;
+  min-height: 32px;
+  margin-left: var(--spacing-2);
   padding: 6px 10px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -215,90 +225,6 @@
 @media (max-width: 480px) {
   .cut-reset {
     justify-self: stretch;
-  }
-}
-
-@media (max-width: 768px) {
-  .app-layout,
-  .app-layout.sidebar-collapsed {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app-header {
-    min-width: 0;
-    gap: var(--spacing-1);
-    padding: 0 var(--spacing-2);
-  }
-
-  .header-left,
-  .header-center,
-  .header-right {
-    min-width: 0;
-    gap: var(--spacing-1);
-  }
-
-  .header-left,
-  .header-right {
-    flex-shrink: 0;
-  }
-
-  .header-center {
-    flex: 1;
-    overflow: hidden;
-  }
-
-  .header-brand span,
-  .header-search {
-    display: none;
-  }
-
-  .mode-tabs {
-    max-width: 100%;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .mode-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .mode-tab {
-    flex-shrink: 0;
-    padding: 6px 8px;
-    font-size: var(--font-size-xs);
-  }
-
-  .app-sidebar {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .app-sidebar.open {
-    height: 40vh;
-    max-height: 40vh;
-  }
-
-  .sidebar-content,
-  .app-sidebar.open .sidebar-content {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    width: 100%;
-    min-height: 0;
-    flex: 1;
-    overflow-y: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
   }
 }
 
@@ -349,7 +275,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--fg-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .layer-peel-ghost {
@@ -411,8 +337,11 @@
 }
 
 .viewcube-buttons button {
-  width: 30px;
-  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);

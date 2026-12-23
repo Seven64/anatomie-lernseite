@@ -248,7 +248,7 @@ test.describe("Fortschritt", () => {
     await expect(page.locator("#quiz-feedback")).toBeVisible();
     await openMode(page, "progress");
     await expect(page.locator("#overview-cards")).toContainText("Quiz gesamt");
-    await expect(page.locator("#streak-stats")).toContainText("1 Tage");
+    await expect(page.locator("#streak-stats")).toContainText("1 Tag");
 
     const download = page.waitForEvent("download");
     await page.click("#export-progress");
@@ -332,7 +332,7 @@ test.describe("Einstellungen", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.selectOption("#setting-language", "de");
     await page.click(".modal [data-close]");
-    // structures.json enthält bisher keine deutschen Namen – die Suche fällt auf Latein zurück.
+    // structures.json enthält deutsche Namen; die Suche findet alle drei Sprachen.
     await page.fill("#search-input", "femur");
     await expect(page.locator(".search-result-item").first()).toBeVisible();
 

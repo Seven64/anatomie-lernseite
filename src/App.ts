@@ -7,6 +7,7 @@ import { QuizMode } from "./modules/QuizMode";
 import { FlashcardMode } from "./modules/FlashcardMode";
 import { ProgressMode } from "./modules/ProgressMode";
 import { NotesMode } from "./modules/NotesMode";
+import { UI } from "./i18n/de";
 
 type Mode = "atlas" | "labelQuiz" | "quiz" | "flashcards" | "progress" | "notes";
 
@@ -54,19 +55,16 @@ export class App {
     document.getElementById("canvas-container")!.innerHTML = `
       <div class="loading-overlay" role="status" aria-live="polite">
         <div class="loading-spinner"></div>
-        <div class="loading-text">Lade Anatomiedaten …</div>
+        <div class="loading-text">${UI.appLoadingData}</div>
       </div>`;
   }
 
   private bindGlobalEvents(): void {
     window.addEventListener(DB_BLOCKED_EVENT, () => {
-      this.uiManager.showToast(
-        "Die Anatomie Lernseite ist noch in einem anderen Tab geöffnet. Bitte diesen Tab schließen oder neu laden, damit Fortschritt gespeichert werden kann.",
-        "warning"
-      );
+      this.uiManager.showToast(UI.dbBlockedWarning, "warning");
     });
     window.addEventListener(DB_OUTDATED_EVENT, () => {
-      this.uiManager.showToast("Eine neuere Version wurde in einem anderen Tab geöffnet. Bitte diese Seite neu laden.", "warning");
+      this.uiManager.showToast(UI.dbOutdatedWarning, "warning");
     });
 
     window.addEventListener("mode-change", ((e: CustomEvent) => {
@@ -77,19 +75,19 @@ export class App {
       this.switchMode("notes");
       void this.notesMode.openNoteEditor(e.detail).catch(error => {
         console.error("Failed to open note editor:", error);
-        this.uiManager.showError("Notiz konnte nicht geöffnet werden");
+        this.uiManager.showError(UI.noteOpenError);
       });
     }) as EventListener);
 
     window.addEventListener("toggle-bookmark", ((e: CustomEvent) => {
       void this.notesMode.toggleBookmark(e.detail).then(isBookmarked => {
         this.uiManager.showToast(
-          isBookmarked ? "Lesezeichen hinzugefügt" : "Lesezeichen entfernt",
+          isBookmarked ? UI.bookmarkAddedToast : UI.bookmarkRemovedToast,
           "success"
         );
       }).catch(error => {
         console.error("Failed to update bookmark:", error);
-        this.uiManager.showError("Lesezeichen konnte nicht gespeichert werden");
+        this.uiManager.showError(UI.bookmarkSaveError);
       });
     }) as EventListener);
 
@@ -115,7 +113,7 @@ export class App {
 
     const structures = await this.dataManager.loadStructures();
     if (structures.length === 0) {
-      throw new Error("Keine Anatomiestrukturen verfügbar");
+      throw new Error(UI.noAnatomyStructures);
     }
     this.structuresLoaded = true;
   }

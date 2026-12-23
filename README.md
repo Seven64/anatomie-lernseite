@@ -22,8 +22,15 @@ Interaktive Web-Anwendung zum Erlernen der menschlichen Anatomie mit 3D-Modellen
 | **Beschriftungs-Quiz** | Markierte Struktur benennen – Freitext mit Fuzzy-Matching (Levenshtein + Umlaut-Normalisierung) |
 | **Quiz** | „Wo ist …?“ (Struktur im Modell anklicken) & „Wie heißt …?“ (Multiple Choice), Filter nach System und Region |
 | **Karteikarten** | SM-2-Algorithmus, Tagesziel, Priorisierung fälliger Karten |
-| **Fortschritt** | Dashboard mit Genauigkeit, System-Fortschritt, Schwachstellen, Streak |
+| **Fortschritt** | Dashboard mit Genauigkeit, System-Fortschritt, Schwachstellen, Lernserie |
 | **Notizen** | Persönliche Notizen & Lesezeichen pro Struktur, Export/Import |
+
+### Neu in 1.3
+
+- **Überarbeitete Oberfläche** mit einer Akzentfarbe, besser lesbaren Kontrasten und einheitlichen
+  Symbolen, hell und dunkel. Auf dem Handy sind alle Lernmodi direkt erreichbar.
+- **Deutsche Fachbegriffe** für alle 3.028 Strukturnamen und die Gruppen im Strukturbaum,
+  meist mit lateinischer Bezeichnung (z. B. *Stirnbein (Os frontale)*).
 
 ### Neu in 1.1
 
@@ -97,6 +104,7 @@ npm run dev
 | `npm run preview` | `dist/` lokal ausliefern |
 | `npm run typecheck` | Nur Typecheck (inkl. `tests/`) |
 | `npm test` | Unit-Tests (Vitest), `npm run test:watch` im Watch-Modus |
+| `npm run test:e2e` | Browser-Tests (Playwright, Desktop- und Handygröße); vorher `npm run build` |
 | `npm run check` | Typecheck + Tests + Daten-Check – dasselbe wie die CI |
 | `npm run data:export` | Prüft `structures.json` gegen `public/models` |
 | `npm run icon` | Erzeugt `build/icon.ico` aus `public/logo.svg` (rsvg-convert + ImageMagick) |
@@ -237,8 +245,8 @@ anatomie-lernseite/
 │       │                       #   ViewCube + reine Logik (cuttingMath, layerAssignment)
 │       ├── LabelQuizMode.ts, QuizMode.ts, FlashcardMode.ts
 │       └── ProgressMode.ts, NotesMode.ts
-├── tests/                      # Vitest-Unit-Tests
-├── docs/                       # ARCHITECTURE.md, RELEASE.md
+├── tests/                      # Vitest-Unit-Tests, e2e/ mit Playwright
+├── docs/                       # ARCHITECTURE.md, DESIGN.md, RELEASE.md
 ├── desktop/main.cjs            # Electron-Hauptprozess (lokaler Static-Server)
 ├── installer/license_de.html   # Lizenzseite im NSIS-Installer
 ├── scripts/

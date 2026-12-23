@@ -3,6 +3,7 @@ import { SettingsManager } from "../utils/SettingsManager";
 import { Structure } from "../types";
 import { PreviewViewer } from "../utils/PreviewViewer";
 import { escapeHtml, fuzzyMatch, shuffle, structureBaseName } from "../utils/text";
+import { UI } from "../i18n/de";
 
 export class LabelQuizMode {
   private dataManager: DataManager;
@@ -14,6 +15,8 @@ export class LabelQuizMode {
   private score: number = 0;
   private total: number = 0;
   private isActive: boolean = false;
+  /** Zählt bei jeder Frage und beim Verlassen hoch; veraltete Ladevorgänge brechen damit ab. */
+  private run = 0;
   private answered = false;
   private viewer: PreviewViewer | null = null;
   private nextTimer: ReturnType<typeof setTimeout> | null = null;
@@ -56,19 +59,19 @@ export class LabelQuizMode {
           <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
           <span class="quiz-progress-text" id="quiz-score">0 / 0</span>
         </div>
-        <div class="quiz-question" id="quiz-question" aria-live="polite">Lade Frage...</div>
+        <div class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</div>
         <div class="quiz-stage">
           <div class="canvas-container" id="label-quiz-canvas"></div>
           <div class="loading-overlay" id="quiz-loading" style="display: none;">
             <div class="loading-spinner"></div>
-            <div class="loading-text">Lade 3D-Modell...</div>
+            <div class="loading-text">${UI.loadingModel}</div>
           </div>
           <div id="quiz-feedback" class="quiz-feedback" role="status" style="display: none;"></div>
         </div>
         <div class="quiz-answer-row">
-          <input type="text" class="search-input" id="answer-input" placeholder="Strukturnamen eingeben..." autocomplete="off" aria-label="Antwort">
-          <button class="btn btn-primary" id="submit-answer">Prüfen</button>
-          <button class="btn btn-secondary" id="skip-question">Überspringen</button>
+          <input type="text" class="search-input" id="answer-input" placeholder="${UI.nameInputPlaceholder}" autocomplete="off" aria-label="${UI.answerLabel}">
+          <button class="btn btn-primary" id="submit-answer">${UI.checkAnswerButton}</button>
+          <button class="btn btn-secondary" id="skip-question">${UI.skipQuestionButton}</button>
         </div>
       </div>
     `;
@@ -82,6 +85,7 @@ export class LabelQuizMode {
   }
 
   private async nextQuestion(attempt = 0): Promise<void> {
+    const run = ++this.run;
     if (this.nextTimer) clearTimeout(this.nextTimer);
     this.nextTimer = null;
     if (this.currentIndex >= this.structures.length) {
@@ -91,14 +95,17 @@ export class LabelQuizMode {
 
     this.currentStructure = this.structures[this.currentIndex++];
     this.answered = false;
-    document.getElementById("quiz-question")!.textContent = "Wie heißt die markierte Struktur?";
+    // Jede gestellte Frage zählt einmal, auch wenn sie vor dem Laden übersprungen wird.
+    if (attempt === 0) this.total++;
+    document.getElementById("quiz-question")!.textContent = UI.howIsMarkedStructure;
     (document.getElementById("answer-input") as HTMLInputElement).value = "";
     document.getElementById("quiz-feedback")!.style.display = "none";
     // Strukturen ohne Geometrie überspringen (begrenzt, um Endlosschleifen zu vermeiden).
-    if (!(await this.loadStructureModel(this.currentStructure)) && attempt < 10 && this.isActive) {
+    const loaded = await this.loadStructureModel(this.currentStructure);
+    if (run !== this.run) return; // Modus verlassen oder nächste Frage bereits gestartet
+    if (!loaded && attempt < 10) {
       return this.nextQuestion(attempt + 1);
     }
-    this.total++;
     this.questionShownAt = performance.now();
     this.updateProgress();
   }
@@ -106,15 +113,17 @@ export class LabelQuizMode {
   private async loadStructureModel(structure: Structure): Promise<boolean> {
     const loading = document.getElementById("quiz-loading")!;
     loading.style.display = "flex";
+    const run = this.run;
     try {
       this.viewer ??= new PreviewViewer(document.getElementById("label-quiz-canvas")!);
       return await this.viewer.show(structure);
     } catch (error) {
       console.error("Failed to load quiz model:", error);
-      document.getElementById("quiz-question")!.textContent = "Modell konnte nicht geladen werden";
+      const question = document.getElementById("quiz-question");
+      if (question && this.currentStructure === structure) question.textContent = UI.modelLoadError;
       return true;
     } finally {
-      loading.style.display = "none";
+      if (run === this.run) loading.style.display = "none";
     }
   }
 
@@ -154,9 +163,9 @@ export class LabelQuizMode {
     feedback.style.display = "flex";
     feedback.innerHTML = `
       <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">
-        ${correct ? "✓ Richtig!" : "✗ Falsch"}
+        ${correct ? UI.correctFeedback : UI.wrongFeedback}
       </span>
-      <span class="feedback-detail">${correct ? escapeHtml(correctName) : `Richtige Antwort: ${escapeHtml(correctName)}`}</span>
+      <span class="feedback-detail">${correct ? escapeHtml(correctName) : `${UI.correctAnswerPrefix} ${escapeHtml(correctName)}`}</span>
     `;
   }
 
@@ -168,6 +177,7 @@ export class LabelQuizMode {
   }
 
   private cleanup(): void {
+    this.run++;
     if (this.nextTimer) clearTimeout(this.nextTimer);
     this.nextTimer = null;
     this.viewer?.dispose();

@@ -2,7 +2,7 @@ import { UserSettings } from "../types";
 
 export const DEFAULT_SETTINGS: Readonly<UserSettings> = Object.freeze({
   theme: "light",
-  labelLanguage: "latin",
+  labelLanguage: "de",
   dailyGoal: 20,
   showLabels: true,
   cameraDistance: 2,

@@ -3,8 +3,10 @@ import { SettingsManager } from "../utils/SettingsManager";
 import { Structure, FlashcardProgress, ProgressData } from "../types";
 import { regionLabel, systemLabel } from "../ui/constants";
 import { applySm2, createFlashcardProgress, isDue } from "../utils/sm2";
-import { escapeHtml, formatStructureName, shuffle } from "../utils/text";
+import { escapeHtml, formatStructureName, formatTranslatedName, shuffle } from "../utils/text";
 import { dailyCountFor, localDateKey } from "../utils/settingsData";
+import { renderIcon } from "../ui/icons";
+import { UI } from "../i18n/de";
 
 const DAILY_STORAGE_KEY = "anatomy-flashcards-daily";
 /** Tasten 1–4 entsprechen den Bewertungsknöpfen (SM-2-Qualität). */
@@ -22,6 +24,7 @@ export class FlashcardMode {
   private dailyGoal: number = 20;
   private reviewedToday: number = 0;
   private events: AbortController | null = null;
+  private isActive = false;
 
   constructor(dataManager: DataManager, settingsManager: SettingsManager) {
     this.dataManager = dataManager;
@@ -29,6 +32,7 @@ export class FlashcardMode {
   }
 
   setActive(active: boolean): void {
+    this.isActive = active;
     if (active) {
       this.initMode();
     } else {
@@ -38,6 +42,7 @@ export class FlashcardMode {
 
   private async initMode(): Promise<void> {
     this.progressData = await this.dataManager.loadProgress() ?? createEmptyProgress();
+    if (!this.isActive) return; // Modus während des Ladens verlassen
     this.progressById = new Map(this.progressData.flashcardProgress.map(progress => [progress.structureId, progress]));
     this.dailyGoal = this.settingsManager.get("dailyGoal");
     this.loadDailyProgress();
@@ -89,55 +94,53 @@ export class FlashcardMode {
     const dueCount = this.flashcards.filter(structure => isDue(this.progressById.get(structure.id), now)).length;
 
     return `
-      <div class="flashcard-container" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;">
-        <div class="profile-stats" style="width: 100%; max-width: 480px; margin-bottom: 20px;">
+      <div class="flashcard-container">
+        <div class="profile-stats">
           <div class="profile-stat">
             <div class="profile-stat-value" id="today-count">${this.reviewedToday}</div>
-            <div class="profile-stat-label">Heute gelernt</div>
+            <div class="profile-stat-label">${UI.todayLearnedLabel}</div>
           </div>
           <div class="profile-stat">
             <div class="profile-stat-value" id="goal-count">${this.dailyGoal}</div>
-            <div class="profile-stat-label">Tagesziel</div>
+            <div class="profile-stat-label">${UI.dailyGoalWord}</div>
           </div>
           <div class="profile-stat">
             <div class="profile-stat-value" id="due-count">${dueCount}</div>
-            <div class="profile-stat-label">Fällig</div>
+            <div class="profile-stat-label">${UI.dueWord}</div>
           </div>
         </div>
 
-        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Karteikarte umdrehen">
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="${UI.flipCardLabel}">
           <div class="flashcard-face flashcard-front">
-            <div class="flashcard-question" id="card-front">Lade Karte...</div>
-            <div class="flashcard-hint">Klicken oder Leertaste zum Umdrehen</div>
+            <div class="flashcard-question" id="card-front">${UI.loadingCard}</div>
+            <div class="flashcard-hint">${UI.flipHint}</div>
           </div>
           <div class="flashcard-face flashcard-back">
             <div class="flashcard-answer" id="card-back"></div>
-            <div class="flashcard-hint">Bewerten Sie Ihre Kenntnis (Tasten 1–4)</div>
+            <div class="flashcard-hint">${UI.rateHint}</div>
           </div>
         </div>
 
-        <div class="flashcard-controls" style="display: none; justify-content: center; gap: 12px; margin-top: 20px;" id="rating-controls">
-          <button class="btn btn-danger" data-rating="0" title="Taste 1">Wiederholen</button>
-          <button class="btn btn-warning" data-rating="3" title="Taste 2">Schwer</button>
-          <button class="btn btn-secondary" data-rating="4" title="Taste 3">Gut</button>
-          <button class="btn btn-success" data-rating="5" title="Taste 4">Leicht</button>
+        <div class="flashcard-controls" id="rating-controls" role="group" aria-label="${UI.rateHint}">
+          <button class="btn rating rating-again" data-rating="0" title="${UI.keyLabel} 1" disabled>${UI.ratingRepeat}<kbd aria-hidden="true">1</kbd></button>
+          <button class="btn rating rating-hard" data-rating="3" title="${UI.keyLabel} 2" disabled>${UI.ratingHard}<kbd aria-hidden="true">2</kbd></button>
+          <button class="btn rating rating-good" data-rating="4" title="${UI.keyLabel} 3" disabled>${UI.ratingGood}<kbd aria-hidden="true">3</kbd></button>
+          <button class="btn rating rating-easy" data-rating="5" title="${UI.keyLabel} 4" disabled>${UI.ratingEasy}<kbd aria-hidden="true">4</kbd></button>
         </div>
 
         <div class="flashcard-stats" id="card-stats" style="display: none;"></div>
 
         <div class="flashcard-complete" id="flashcard-complete" hidden>
-          <div class="flashcard-complete-icon" aria-hidden="true">🎉</div>
+          <div class="flashcard-complete-icon">${renderIcon("done", 48)}</div>
           <h2 id="flashcard-complete-title"></h2>
           <p id="flashcard-complete-text"></p>
           <div class="flashcard-complete-actions">
-            <button class="btn btn-primary" id="continue-btn">Weiter üben</button>
-            <button class="btn btn-secondary" id="reset-btn">Neu mischen</button>
+            <button class="btn btn-primary" id="continue-btn">${UI.continuePracticingButton}</button>
+            <button class="btn btn-secondary" id="reset-btn">${UI.reshuffleButton}</button>
           </div>
         </div>
 
-        <div style="margin-top: 24px; text-align: center; color: var(--fg-muted); font-size: 12px;">
-          <span id="card-counter">0 / 0</span>
-        </div>
+        <div class="flashcard-counter"><span id="card-counter">0 / 0</span></div>
       </div>
     `;
   }
@@ -185,15 +188,19 @@ export class FlashcardMode {
 
     document.getElementById("card-front")!.textContent = frontName;
     document.getElementById("card-back")!.innerHTML = `
-      <div><strong>Name:</strong> ${escapeHtml(formatStructureName(structure.nameLatin))}</div>
-      ${structure.nameDe ? `<div><strong>Deutsch:</strong> ${escapeHtml(formatStructureName(structure.nameDe))}</div>` : ""}
-      ${structure.nameEn ? `<div><strong>Englisch:</strong> ${escapeHtml(formatStructureName(structure.nameEn))}</div>` : ""}
-      <div style="margin-top: 12px;"><strong>System:</strong> ${escapeHtml(systemLabel(structure.system))}</div>
-      <div><strong>Region:</strong> ${escapeHtml(structure.region ? regionLabel(structure.region) : "—")}</div>
+      ${structure.nameDe ? `<div class="flashcard-answer-title">${escapeHtml(formatTranslatedName(structure.nameDe, structure.nameLatin))}</div>` : ""}
+      <dl class="flashcard-facts">
+        <dt>${UI.langEn}</dt><dd>${escapeHtml(formatStructureName(structure.nameLatin))}</dd>
+        <dt>${UI.systemWord}</dt><dd>${escapeHtml(systemLabel(structure.system))}</dd>
+        <dt>${UI.regionWord}</dt><dd>${escapeHtml(regionLabel(structure.region ?? "unknown"))}</dd>
+      </dl>
     `;
 
     document.getElementById("card-stats")!.style.display = "none";
-    document.getElementById("rating-controls")!.style.display = "none";
+    // Bewertung bleibt sichtbar, ist bis zum Umdrehen aber deaktiviert.
+    const ratingControls = document.getElementById("rating-controls")!;
+    ratingControls.style.display = "";
+    ratingControls.querySelectorAll<HTMLButtonElement>("[data-rating]").forEach(button => { button.disabled = true; });
     document.getElementById("card-counter")!.textContent = `${this.currentIndex + 1} / ${this.flashcards.length}`;
 
     const card = document.getElementById("flashcard")!;
@@ -206,7 +213,9 @@ export class FlashcardMode {
     if (!this.isFlipped) {
       card.classList.add("flipped");
       this.isFlipped = true;
-      document.getElementById("rating-controls")!.style.display = "flex";
+      const ratingControls = document.getElementById("rating-controls")!;
+      ratingControls.style.display = "";
+      ratingControls.querySelectorAll<HTMLButtonElement>("[data-rating]").forEach(button => { button.disabled = false; });
       this.showCardStats();
     }
   }
@@ -218,10 +227,10 @@ export class FlashcardMode {
     if (progress) {
       stats.style.display = "flex";
       stats.innerHTML = `
-        <span>Wiederholungen: ${progress.repetitions}</span>
-        <span>Intervall: ${progress.interval} Tage</span>
-        <span>Leichtigkeit: ${progress.easeFactor.toFixed(2)}</span>
-        <span>Nächste: ${new Date(progress.nextReview).toLocaleDateString("de-DE")}</span>
+        <span>${UI.repetitionsLabel}: ${progress.repetitions}</span>
+        <span>${UI.intervalLabel}: ${progress.interval} ${progress.interval === 1 ? UI.daySingular : UI.dayPlural}</span>
+        <span>${UI.easeLabel}: ${progress.easeFactor.toFixed(2)}</span>
+        <span>${UI.nextReviewLabel}: ${new Date(progress.nextReview).toLocaleDateString("de-DE")}</span>
       `;
     } else {
       stats.style.display = "none";
@@ -252,8 +261,9 @@ export class FlashcardMode {
   }
 
   private showCompletion(reason: "goal" | "deck"): void {
-    document.getElementById("flashcard-complete-title")!.textContent = reason === "goal" ? "Tagesziel erreicht!" : "Alle Karten wiederholt!";
-    document.getElementById("flashcard-complete-text")!.textContent = `Du hast heute ${this.reviewedToday} Karteikarten wiederholt.`;
+    document.getElementById("rating-controls")!.querySelectorAll<HTMLButtonElement>("[data-rating]").forEach(button => { button.disabled = true; });
+    document.getElementById("flashcard-complete-title")!.textContent = reason === "goal" ? UI.goalReachedTitle : UI.deckCompletedTitle;
+    document.getElementById("flashcard-complete-text")!.textContent = `${UI.completionTextPrefix} ${this.reviewedToday} ${UI.completionTextSuffix}`;
     document.getElementById("flashcard")!.hidden = true;
     document.getElementById("rating-controls")!.style.display = "none";
     document.getElementById("card-stats")!.style.display = "none";
