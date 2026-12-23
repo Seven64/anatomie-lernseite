@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Behoben
+- Auto-Update der Windows-App: Releases enthalten jetzt `latest.yml`, ohne die keine Updates gefunden wurden.
+
 ## [1.3.0] – 2026-12-23
 
 ### Hinzugefügt
