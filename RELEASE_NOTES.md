@@ -1,3 +1,19 @@
+# Anatomie Lernseite 1.4.0
+
+## Neu in 1.4
+
+- **Flüssiger auf schwachen Rechnern:** Der 3D-Atlas lädt schneller, dreht sich flüssiger und belastet den
+  Rechner im Stillstand kaum noch. Alle Details bleiben erhalten.
+- **Alle Strukturen haben eine Körperregion:** neu sind „Schulter und Arm“ sowie „Hüfte und Bein“. Das hilft
+  im Strukturbaum und beim Filtern im Quiz.
+- **Updates:** Die Windows-App findet neue Versionen wieder selbst.
+
+**Hinweis zur Installation:** Der Installer ist nicht signiert, deshalb kann Windows beim ersten Start
+„Der Computer wurde durch Windows geschützt“ anzeigen. Lade ihn nur von dieser Seite; mit
+`SHA256SUMS.txt` kannst du prüfen, ob die Datei unverändert ist.
+
+---
+
 # Anatomie Lernseite 1.3.0
 
 ## Neu in 1.3

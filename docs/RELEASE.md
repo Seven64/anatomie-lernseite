@@ -40,12 +40,29 @@ gh workflow run release.yml --ref main -f dry_run=false    # echtes Release nach
 ``` Ein bereits vorhandenes Release wird nicht überschrieben;
 zum Neubau das Release (und ggf. Tag) vorher auf GitHub löschen.
 
-## Code-Signing
+## Code-Signing und SmartScreen
 
-Der Installer wird ohne Authenticode-Signatur gebaut (`CSC_IDENTITY_AUTO_DISCOVERY=false`).
-Für eine Signatur müssten `CSC_LINK` (Base64-PFX) und `CSC_KEY_PASSWORD` als
-**Repository-Secrets** hinterlegt und im Job `windows` als Umgebungsvariablen gesetzt
-werden. Zertifikate gehören niemals ins Repository.
+Der Installer ist nicht signiert. Windows zeigt deshalb beim ersten Start „Der Computer wurde durch
+Windows geschützt“ (Herausgeber unbekannt). Im Code lässt sich das nicht beheben; ein selbst
+erstelltes Zertifikat ändert daran nichts. Die Wege laut
+[Microsoft](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options):
+
+| Weg | Kosten | Wirkung |
+|-----|--------|---------|
+| **Microsoft Store** (MSIX) | kostenlos | keine Warnung, Microsoft signiert das Paket |
+| [SignPath Foundation](https://signpath.org) | kostenlos für anerkannte Open-Source-Projekte | geprüfter Herausgeber; Warnung verschwindet mit der Zeit |
+| OV-Zertifikat | ca. 150–300 $/Jahr | wie oben |
+| Azure Artifact Signing | ca. 10 $/Monat | wie oben; Privatpersonen nur in den USA und Kanada |
+
+**Microsoft Store:** kostenloses Entwicklerkonto anlegen, App-Namen reservieren und die Werte aus
+„Produktidentität“ in `package.json` unter `build.appx` eintragen (`identityName`, `publisher`,
+`publisherDisplayName` sind bisher Platzhalter). Dann `npm run desktop:store` ausführen und
+`release/Anatomie-Lernseite-Store-<version>.appx` im Partner Center hochladen.
+
+**Zertifikat als PFX:** `CSC_LINK` (Base64) und `CSC_KEY_PASSWORD` als **Repository-Secrets**
+hinterlegen; `release.yml` signiert dann automatisch. Zertifikate gehören niemals ins Repository.
+Seit 2023 geben viele Anbieter Schlüssel nur noch auf Hardware oder in der Cloud aus; dann muss der
+Signaturschritt an deren Werkzeug angepasst werden.
 
 ## Webversion
 

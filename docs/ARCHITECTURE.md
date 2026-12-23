@@ -28,7 +28,7 @@ main.ts → App.ts ──► UIManager (Fassade) ──► src/ui/*   (DOM: Layo
 | Pfad | Inhalt |
 |------|--------|
 | `src/ui/` | `layout.ts` (Gerüst, „Über“-Tab), `StructureTree.ts`, `CuttingControls.ts`, `LayerControls.ts`, `InfoPanel.ts`, `SettingsModal.ts`, `feedback.ts` (Toast/Modal/Laden/Hover), `constants.ts`, `icons.ts` (Icons, Leerzustände), `treeModel.ts` und `groupNames.ts` (reine Gruppierung, deutsche Gruppennamen) |
-| `src/modules/atlas/` | `AtlasScene.ts` (Renderer, Kamera, Renderschleife), `ModelRegistry.ts` (GLB laden, Meshes zuordnen, Deckkraft), `CuttingPlanes.ts`, `MuscleLayers.ts`, `ViewCube.ts`; reine Logik in `cuttingMath.ts` und `layerAssignment.ts` |
+| `src/modules/atlas/` | `AtlasScene.ts` (Renderer, Kamera, Renderschleife), `ModelRegistry.ts` (GLB laden, Meshes zuordnen, Deckkraft), `CuttingPlanes.ts`, `MuscleLayers.ts`, `ViewCube.ts`, `StaticBatches.ts` (ein Zeichenaufruf je Material); reine Logik in `cuttingMath.ts` und `layerAssignment.ts` |
 | `src/utils/` | `DataManager.ts`, `SettingsManager.ts`, `UIManager.ts`, `PreviewViewer.ts`, `three.ts`, `sm2.ts`, `text.ts` |
 | `src/styles/` | `main.css` importiert die Teildateien in fester Reihenfolge (Kaskade!) |
 | `tests/` | Vitest-Tests für alle reinen Module und die Strukturdaten |
@@ -38,7 +38,7 @@ in eigenen Modulen und bekommt Unit-Tests.
 
 ## Daten
 
-- `public/structures.json` enthält ~5 200 Strukturen (`Structure` in `src/types`).
+- `public/structures.json` enthält 5.456 Strukturen (`Structure` in `src/types`).
   `DataManager.STRUCTURES_VERSION` muss zur `version` der Datei passen; ändert sich die
   Datei, beide anheben (ein Test prüft das).
 - Z-Anatomy-Knoten mit Suffix `.j` (Beschriftung) und `.g` (Gruppe) haben keine eigene
@@ -113,3 +113,15 @@ transparent dargestellt; bei „Wo ist …?“ bleibt das Modell unverändert.
   `'wasm-unsafe-eval'` für den Draco-Decoder. Neue externe Ressourcen erfordern eine
   Anpassung.
 - Electron liefert `dist/` über einen lokalen Server auf `127.0.0.1` aus.
+
+## Leistung der 3D-Ansichten
+
+- **Bei Bedarf zeichnen:** `DemandRenderer` zeichnet nur nach `invalidate()` oder Kamerabewegung.
+- **Schatten:** Lichter und Modelle stehen fest, die Schattenkarte wird nur nach Inhaltsänderungen erneuert.
+- **Gesammelte Zeichenaufrufe:** `StaticBatches` führt deckende Meshes gleichen Materials zusammen. Die
+  Indexliste enthält genau die sichtbaren Strukturen; Auswahl, abgetragene Schichten und Transparenz werden
+  einzeln gezeichnet. Die Einzelmeshes bleiben für Raycasts erhalten (Ebene `BATCHED_LAYER`) und teilen sich
+  die Vertexpuffer mit dem Paket.
+- **BVH bei Bedarf:** Die Trefferprüfung eines Meshes entsteht erst, wenn ein Strahl es treffen kann.
+- **Auflösung:** `RenderPacer` senkt sie nur in Bewegung und nur bei zu langen Bilddauern (höchstens auf die
+  Hälfte je Richtung); im Stillstand folgt ein Bild in voller Auflösung.

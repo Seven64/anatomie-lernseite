@@ -25,6 +25,12 @@ Interaktive Web-Anwendung zum Erlernen der menschlichen Anatomie mit 3D-Modellen
 | **Fortschritt** | Dashboard mit Genauigkeit, System-Fortschritt, Schwachstellen, Lernserie |
 | **Notizen** | Persönliche Notizen & Lesezeichen pro Struktur, Export/Import |
 
+### Neu in 1.4
+
+- **Flüssiger auf schwachen Rechnern:** gezeichnet wird nur bei Änderungen, gleiche Materialien werden
+  zusammengefasst. Alle Details bleiben erhalten.
+- **Körperregionen für alle Strukturen**, neu mit „Schulter und Arm“ und „Hüfte und Bein“.
+
 ### Neu in 1.3
 
 - **Überarbeitete Oberfläche** mit einer Akzentfarbe, besser lesbaren Kontrasten und einheitlichen
@@ -108,6 +114,8 @@ npm run dev
 | `npm run check` | Typecheck + Tests + Daten-Check – dasselbe wie die CI |
 | `npm run data:export` | Prüft `structures.json` gegen `public/models` |
 | `npm run icon` | Erzeugt `build/icon.ico` aus `public/logo.svg` (rsvg-convert + ImageMagick) |
+| `npm run data:regions` | Ordnet die Strukturen Körperregionen zu (nach neuem Blender-Export ausführen) |
+| `npm run desktop:store` | Paket für den Microsoft Store (siehe `docs/RELEASE.md`) |
 | `npm run desktop:dir` / `desktop:win` | Electron-App ungepackt bzw. als NSIS-Installer nach `release/` |
 
 ### Tests & CI
@@ -137,7 +145,8 @@ npm run desktop:win
 
 Für veröffentlichte Versionen baut die GitHub Action `release.yml` den Installer
 automatisch auf einem Windows-Runner. Der Installer liegt beim lokalen Build im Ordner `release`. Ohne Code-Signing-Zertifikat ist die
-Setup-Datei nicht signiert und Windows kann eine Herausgeber-Warnung anzeigen.
+Setup-Datei nicht signiert und Windows zeigt beim ersten Start eine SmartScreen-Warnung.
+Wege zur Signatur stehen in [docs/RELEASE.md](docs/RELEASE.md).
 Der NSIS-Assistent zeigt vor der Installation eine deutschsprachige Lizenz- und
 Komponentenübersicht aus `installer/license_de.html`.
 Für eine vertrauenswürdige Signatur muss ein gültiges Authenticode-Zertifikat mit

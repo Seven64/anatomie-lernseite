@@ -4,7 +4,7 @@
  *
  * - nameDe wird aus data/terms-de/ gelesen (Priorität: nachtrag.json > batch-*.json).
  * - nameEn wird aus dem englischen Basisnamen gesetzt.
- * - version wird auf 1.3.1 gesetzt (muss mit STRUCTURES_VERSION in
+ * - version wird auf 1.4.0 gesetzt (muss mit STRUCTURES_VERSION in
  *   src/utils/DataManager.ts passen).
  *
  * scripts/sync-structures.js darf nameDe nicht überschreiben.
@@ -62,6 +62,6 @@ for (const structure of manifest.structures) {
   structure.nameEn = base;
   count++;
 }
-manifest.version = "1.3.1";
+manifest.version = "1.4.0";
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`✅ ${count} Strukturen haben nameDe/nameEn, Version ${manifest.version}`);

@@ -9,6 +9,7 @@ import { AtlasScene } from "./atlas/AtlasScene";
 import { ModelRegistry } from "./atlas/ModelRegistry";
 import { CuttingPlanes } from "./atlas/CuttingPlanes";
 import { ViewCube } from "./atlas/ViewCube";
+import { BATCHED_LAYER } from "./atlas/StaticBatches";
 import { loadOrComputeLayers } from "./atlas/layerCache";
 import { countPerLayer } from "./atlas/layerAssignment";
 import { UI } from "../i18n/de";
@@ -58,7 +59,9 @@ export class AtlasMode {
     private readonly dataManager: DataManager,
     private readonly uiManager: UIManager,
     private readonly settingsManager: SettingsManager
-  ) {}
+  ) {
+    this.raycaster.layers.enable(BATCHED_LAYER);
+  }
 
   setActive(active: boolean): void {
     if (active) this.activate();
@@ -82,9 +85,9 @@ export class AtlasMode {
     this.rt = { view, models, cutting, viewCube, highlight: createHighlightMaterial(cutting.planes), ghost, events: new AbortController() };
 
     view.onFrame(now => {
-      cutting.updateHelpers(now);
       viewCube.update();
       this.processHover();
+      return cutting.updateHelpers(now);
     });
     this.bindEvents();
 
@@ -131,7 +134,10 @@ export class AtlasMode {
       },
       onStructureLayerToggle: (system, ids, visible) => void this.setStructuresVisible(system, ids, visible),
       onSystemToggle: (system, visible) => void this.onSystemToggled(system, visible),
-      onOpacity: (system, opacity) => this.rt?.models.setOpacity(system, opacity),
+      onOpacity: (system, opacity) => {
+        this.rt?.models.setOpacity(system, opacity);
+        this.rt?.view.invalidate();
+      },
       onCuttingPlaneChange: (axis, enabled, progress) => this.setCuttingPlane(axis, enabled, progress),
       onLayerPeel: (system, depth, ghost) => {
         this.peel.set(system, { depth, ghost });
@@ -250,6 +256,8 @@ export class AtlasMode {
 
     rt.cutting.setBounds(bounds);
     this.syncTree();
+    rt.models.syncBatches();
+    rt.view.invalidate();
   }
 
   private syncTree(): void {
@@ -371,6 +379,7 @@ export class AtlasMode {
     if (!rt) return;
     rt.cutting.set(axis, enabled, progress);
     rt.view.renderer.localClippingEnabled = rt.cutting.anyEnabled;
+    rt.view.invalidate();
     this.uiManager.hideHoverLabel();
   }
 

@@ -115,10 +115,23 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      # Signiert wird nur, wenn beide Repository-Secrets hinterlegt sind (siehe docs/RELEASE.md).
+      # Zertifikate gehören nicht ins Repository.
+      - name: Enable code signing if configured
+        shell: bash
+        env:
+          CERTIFICATE: ${{ secrets.CSC_LINK }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if [ -n "$CERTIFICATE" ] && [ -n "$CERTIFICATE_PASSWORD" ]; then
+            echo "CSC_LINK=$CERTIFICATE" >> "$GITHUB_ENV"
+            echo "CSC_KEY_PASSWORD=$CERTIFICATE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Kein Zertifikat hinterlegt – der Installer wird nicht signiert."
+          fi
       - name: Build NSIS installer
         run: npm run desktop:win -- --publish never
         env:
-          # Kein Code-Signing: Zertifikate gehören nicht ins Repository.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Upload installer
         uses: actions/upload-artifact@v4

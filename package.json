@@ -1,6 +1,6 @@
 {
   "name": "anatomie-lernseite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Interaktive Anatomie-Lernseite mit 3D-Modellen",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -15,9 +15,11 @@
     "check": "npm run typecheck && npm test && npm run data:export && node scripts/sync-structures.js --check",
     "desktop:dir": "npm run build && electron-builder --dir",
     "desktop:win": "npm run build && electron-builder --win nsis",
+    "desktop:store": "npm run build && electron-builder --win appx --publish never",
     "data:export": "node scripts/export-data.js",
     "icon": "sh scripts/make-icon.sh",
     "test:blender": "blender --background --python scripts/blender/export_gltf.py",
+    "data:regions": "node scripts/assign-regions.mjs",
     "data:sync": "node scripts/sync-structures.js",
     "test:e2e": "playwright test --project=web --project=web-mobile",
     "test:desktop": "E2E_NO_SERVER=1 playwright test --project=desktop"
@@ -77,6 +79,18 @@
       "installerLanguages": [
         "de_DE"
       ]
+    },
+    "appx": {
+      "applicationId": "AnatomieLernseite",
+      "identityName": "Seven64.AnatomieLernseite",
+      "publisher": "CN=Seven64",
+      "publisherDisplayName": "Seven64",
+      "displayName": "Anatomie Lernseite",
+      "backgroundColor": "transparent",
+      "languages": [
+        "de-DE"
+      ],
+      "artifactName": "Anatomie-Lernseite-Store-${version}.${ext}"
     },
     "publish": [
       {

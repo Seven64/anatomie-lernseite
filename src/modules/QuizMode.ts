@@ -1,7 +1,7 @@
 import { DataManager, isLearnableStructure } from "../utils/DataManager";
 import { SettingsManager } from "../utils/SettingsManager";
 import { Structure, BodySystem, QuizResult } from "../types";
-import { regionLabel, systemLabel } from "../ui/constants";
+import { REGION_ORDER, regionLabel, sortByOrder, systemLabel } from "../ui/constants";
 import { PreviewViewer } from "../utils/PreviewViewer";
 import { escapeHtml, shuffle } from "../utils/text";
 import { UI } from "../i18n/de";
@@ -61,7 +61,7 @@ export class QuizMode {
 
   private getQuizHTML(): string {
     const systems = [...new Set(this.dataManager.getAllStructures().map(s => s.system))].sort();
-    const regions = [...new Set(this.dataManager.getAllStructures().map(s => s.region).filter(Boolean))].sort();
+    const regions = sortByOrder([...new Set(this.dataManager.getAllStructures().map(s => s.region ?? "unknown"))], REGION_ORDER);
     return `
       <div class="quiz-container">
         <div class="quiz-toolbar">
@@ -75,7 +75,7 @@ export class QuizMode {
           </select>
           <select class="select" id="filter-region" aria-label="${UI.filterRegionLabel}">
             <option value="all">${UI.allRegionsOption}</option>
-            ${regions.map(r => `<option value="${escapeHtml(r!)}">${escapeHtml(regionLabel(r!))}</option>`).join("")}
+            ${regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(regionLabel(r))}</option>`).join("")}
           </select>
         </div>
         <div class="quiz-progress">

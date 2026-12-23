@@ -70,12 +70,16 @@ export class CuttingPlanes {
     return Object.values(this.states).some(state => state.enabled && state.plane.distanceToPoint(point) < -1e-5);
   }
 
-  /** Blendet die halbtransparente Ebenen-Vorschau kurz nach dem Verschieben aus. */
-  updateHelpers(now: number): void {
+  /** Blendet die halbtransparente Ebenen-Vorschau kurz nach dem Verschieben aus. True = hat sich geändert. */
+  updateHelpers(now: number): boolean {
     const show = now < this.helperHideAt;
+    let changed = false;
     Object.values(this.states).forEach(state => {
-      state.helper.visible = show && state.enabled && !this.bounds.isEmpty();
+      const visible = show && state.enabled && !this.bounds.isEmpty();
+      changed ||= visible !== state.helper.visible;
+      state.helper.visible = visible;
     });
+    return changed;
   }
 
   dispose(): void {

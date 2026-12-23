@@ -26,6 +26,8 @@ npm run test:e2e       # Browser-Tests (Playwright, vorher npm run build)
 npm run check          # typecheck + test + data:export (= CI)
 npm run icon           # build/icon.ico aus public/logo.svg (rsvg-convert + magick)
 npm run desktop:dir    # Electron-App ungepackt nach release/
+npm run desktop:store  # Paket für den Microsoft Store (docs/RELEASE.md)
+npm run data:regions   # Strukturen Körperregionen zuordnen
 npm run desktop:win    # Windows-NSIS-Installer nach release/
 npm run data:export    # prüft structures.json gegen public/models
 npm run test:blender   # Blender-Export (braucht Blender 4.x + _source/)
@@ -56,7 +58,7 @@ src/
     sm2.ts, text.ts        reine Logik (SM-2, Escaping, Fuzzy-Match)
   modules/                 je ein Lernmodus: Atlas, LabelQuiz, Quiz, Flashcard, Progress, Notes
     atlas/                 AtlasScene, ModelRegistry, CuttingPlanes, MuscleLayers, ViewCube,
-                           cuttingMath + layerAssignment (rein, getestet)
+                           StaticBatches, cuttingMath + layerAssignment (rein, getestet)
 tests/                     Vitest
 docs/                      ARCHITECTURE.md, RELEASE.md
 public/
@@ -90,6 +92,13 @@ _source/                   Z-Anatomy-Quelldaten (Startup.blend) – gitignored
   Zustand in `systemVisibility`, `hiddenIds`, `peel`, `selectedId` ändern und dann `refresh()`.
 - **Muskelschichten:** werden im IndexedDB-Store `cache` gecacht. Algorithmus geändert →
   `LAYER_ALGORITHM_VERSION` in `MuscleLayers.ts` anheben.
+- **Zeichnen nur bei Bedarf:** Die 3D-Ansichten rendern nicht dauernd (`DemandRenderer` in `utils/three.ts`,
+  Regelung in `utils/renderPacing.ts`). Wer Sichtbarkeit, Material oder Schnitt ändert, muss danach
+  `AtlasScene.invalidate()` auslösen (macht `AtlasMode.refresh()`), sonst bleibt das alte Bild stehen.
+- **Gesammelte Zeichenaufrufe:** `atlas/StaticBatches.ts` fasst deckende Meshes je Material zusammen;
+  `ModelRegistry.syncBatches()` übernimmt Änderungen. Transformationen sind in die Geometrie eingerechnet.
+- **Regionen:** `structure.region` erzeugt `npm run data:regions` (`scripts/regions/`), nach jedem
+  Blender-Export erneut ausführen. „multiple“ = übergreifende Strukturen.
 - **Relative Pfade:** `vite.config.ts` nutzt `base: './'`, Fetches laufen über `./…`.
   Das ist nötig für GitHub Pages (Unterpfad) und Electron. Keine absoluten `/`-Pfade einführen.
 - **Blender-Skripte** werden aus dem Projekt-Root gestartet; Pfade darin

@@ -38,10 +38,15 @@ export const REGION_LABELS: Record<string, string> = {
   abdomen: "Bauch",
   pelvis: "Becken",
   back: "Rücken",
+  upper_limb: "Schulter und Arm",
+  lower_limb: "Hüfte und Bein",
+  multiple: "Mehrere Regionen",
   unknown: "Nicht regional zugeordnet",
 };
 
-export const REGION_ORDER = ["head", "neck", "thorax", "abdomen", "pelvis", "back", "unknown"];
+export const REGION_ORDER = [
+  "head", "neck", "thorax", "abdomen", "pelvis", "back", "upper_limb", "lower_limb", "multiple", "unknown",
+];
 
 export interface StructureLayerFilter {
   id: string;
