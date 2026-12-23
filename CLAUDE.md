@@ -22,6 +22,7 @@ npm run build          # tsc (Typecheck) + vite build → dist/
 npm run preview        # dist/ lokal ausliefern
 npm run typecheck      # nur tsc (src + tests)
 npm test               # Vitest-Unit-Tests (tests/)
+npm run test:e2e       # Browser-Tests (Playwright, vorher npm run build)
 npm run check          # typecheck + test + data:export (= CI)
 npm run icon           # build/icon.ico aus public/logo.svg (rsvg-convert + magick)
 npm run desktop:dir    # Electron-App ungepackt nach release/
@@ -44,7 +45,8 @@ src/
   types/index.ts           zentrale Interfaces (Structure, Progress, Settings …)
   styles/main.css          importiert Teildateien (base, layout, tree, controls, quiz, …, atlas)
   ui/                      DOM-Bausteine: layout, StructureTree, CuttingControls, LayerControls,
-                           InfoPanel, SettingsModal, feedback, constants, treeModel (rein)
+                           InfoPanel, SettingsModal, feedback, icons, constants,
+                           treeModel + groupNames (rein)
   utils/
     DataManager.ts         IndexedDB: Strukturen, Fortschritt, Notizen, Cache
     SettingsManager.ts     localStorage + Subscriptions

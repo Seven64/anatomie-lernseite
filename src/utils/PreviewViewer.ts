@@ -64,7 +64,7 @@ export class PreviewViewer {
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
     this.controls = new CameraControls(this.camera, this.renderer.domElement);
 
-    this.scene.background = readCssColor("--bg-primary", "#f5f7fb");
+    this.scene.background = readCssColor("--bg-primary", "#f3f6f6");
     addStudioLights(this.scene);
 
     this.resizeObserver = new ResizeObserver(() => this.resize());

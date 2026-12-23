@@ -1,5 +1,5 @@
 import { UserSettings, BodySystem } from "../types";
-import { formatStructureName } from "./text";
+import { formatStructureName, formatTranslatedName } from "./text";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "./settingsData";
 
 const STORAGE_KEY = "anatomy-settings";
@@ -93,7 +93,7 @@ export class SettingsManager {
   getLabel(structure: { nameLatin: string; nameDe?: string; nameEn?: string }): string {
     const lang = this.settings.labelLanguage;
     const name = lang === "de" ? structure.nameDe : lang === "en" ? structure.nameEn : undefined;
-    return formatStructureName(name || structure.nameLatin);
+    return name ? formatTranslatedName(name, structure.nameLatin) : formatStructureName(structure.nameLatin);
   }
 
   getSystemColor(system: BodySystem): string {

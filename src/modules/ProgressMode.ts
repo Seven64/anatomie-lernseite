@@ -2,6 +2,8 @@ import { DataManager, createEmptyProgress, isLearnableStructure } from "../utils
 import { SYSTEM_ORDER, sortByOrder, systemLabel } from "../ui/constants";
 import { escapeHtml } from "../utils/text";
 import { mergeImportedProgress, normalizeProgress } from "../utils/progressData";
+import { renderEmptyState } from "../ui/icons";
+import { UI } from "../i18n/de";
 
 const percent = (value: number, digits = 0) =>
   `${value.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`;
@@ -15,6 +17,7 @@ export class ProgressMode {
   private settingsManager: SettingsManager;
 
   private progressData: ProgressData | null = null;
+  private isActive = false;
 
   constructor(dataManager: DataManager, uiManager: UIManager, settingsManager: SettingsManager) {
     this.dataManager = dataManager;
@@ -23,6 +26,7 @@ export class ProgressMode {
   }
 
   setActive(active: boolean): void {
+    this.isActive = active;
     if (active) {
       this.initMode();
     } else {
@@ -32,6 +36,7 @@ export class ProgressMode {
 
   private async initMode(): Promise<void> {
     this.progressData = await this.dataManager.loadProgress() ?? createEmptyProgress();
+    if (!this.isActive) return; // Modus während des Ladens verlassen
     this.renderDashboard();
   }
 
@@ -45,32 +50,34 @@ export class ProgressMode {
 
   private getDashboardHTML(): string {
     return `
-      <div style="height: 100%; overflow-y: auto; padding: 20px;">
-        <h2 style="margin-bottom: 24px; font-weight: 600;">Lernfortschritt</h2>
+      <div class="page">
+        <div class="page-inner">
+        <h2 class="page-title">${UI.progressTitle}</h2>
 
         <div class="progress-dashboard" id="overview-cards"></div>
 
-        <div style="margin-top: 32px;">
-          <h3 style="font-weight: 600; margin-bottom: 16px;">Fortschritt nach System</h3>
+        <div class="page-section">
+          <h3 class="page-section-title">${UI.progressBySystemTitle}</h3>
           <div class="progress-system-list" id="system-progress"></div>
         </div>
 
-        <div style="margin-top: 32px;">
-          <h3 style="font-weight: 600; margin-bottom: 16px;">Schwache Strukturen</h3>
+        <div class="page-section">
+          <h3 class="page-section-title">${UI.weakStructuresTitle}</h3>
           <div class="weak-list" id="weak-structures"></div>
         </div>
 
-        <div style="margin-top: 32px;">
-          <h3 style="font-weight: 600; margin-bottom: 16px;">Streak & Statistiken</h3>
+        <div class="page-section">
+          <h3 class="page-section-title">${UI.streakStatsTitle}</h3>
           <div class="progress-dashboard" id="streak-stats"></div>
         </div>
 
-        <div style="margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap;">
-          <button class="btn btn-primary" id="export-progress">Fortschritt exportieren</button>
-          <button class="btn btn-secondary" id="import-progress">Fortschritt importieren</button>
-          <button class="btn btn-danger" id="reset-progress">Fortschritt zurücksetzen</button>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="export-progress">${UI.exportProgressButton}</button>
+          <button class="btn btn-secondary" id="import-progress">${UI.importProgressButton}</button>
+          <button class="btn btn-danger-quiet" id="reset-progress">${UI.resetProgressButton}</button>
         </div>
         <input type="file" id="import-file" accept=".json" style="display: none;">
+        </div>
       </div>
     `;
   }
@@ -101,37 +108,37 @@ export class ProgressMode {
     container.innerHTML = `
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Gesamtstrukturen</span>
+          <span class="progress-card-title">${UI.totalStructuresTitle}</span>
           <span class="progress-card-value">${totalStructures.toLocaleString("de-DE")}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Quiz-Genauigkeit</span>
+          <span class="progress-card-title">${UI.quizAccuracyTitle}</span>
           <span class="progress-card-value">${accuracy}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Quiz gesamt</span>
+          <span class="progress-card-title">${UI.quizTotalTitle}</span>
           <span class="progress-card-value">${totalQuizzes}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Karteikarten gelernt</span>
+          <span class="progress-card-title">${UI.flashcardsLearnedTitle}</span>
           <span class="progress-card-value">${reviewedCards}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Beherrscht (30+ Tage)</span>
+          <span class="progress-card-title">${UI.masteredTitle}</span>
           <span class="progress-card-value">${masteredCards}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Lesezeichen</span>
+          <span class="progress-card-title">${UI.bookmarksTitle}</span>
           <span class="progress-card-value">${this.progressData!.bookmarks.length}</span>
         </div>
       </div>
@@ -169,8 +176,8 @@ export class ProgressMode {
             </div>
           </div>
           <div class="progress-system-stats">
-            <span>Quiz: ${correct}/${total} (${percent(accuracy)})</span>
-            <span>Karten: ${reviewedCards}/${systemStructures.length.toLocaleString("de-DE")} (${percent(cardProgress)})</span>
+            <span>${UI.quizWord}: ${correct}/${total} (${percent(accuracy)})</span>
+            <span>${UI.cardsWord}: ${reviewedCards}/${systemStructures.length.toLocaleString("de-DE")} (${percent(cardProgress)})</span>
           </div>
         </div>`;
     }).join("");
@@ -195,7 +202,7 @@ export class ProgressMode {
       .slice(0, 20);
 
     if (weak.length === 0) {
-      container.innerHTML = `<p style="color: var(--fg-muted); text-align: center; padding: 20px;">Noch nicht genug Daten für Schwachstellenanalyse. Mache mehr Quiz!</p>`;
+      container.innerHTML = renderEmptyState("chart", UI.weakStructuresEmpty);
       return;
     }
 
@@ -258,25 +265,25 @@ export class ProgressMode {
     container.innerHTML = `
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Aktueller Streak</span>
-          <span class="progress-card-value">${streak} Tage</span>
+          <span class="progress-card-title">${UI.currentStreakTitle}</span>
+          <span class="progress-card-value">${streak} ${streak === 1 ? UI.daySingular : UI.dayPlural}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Lerntage gesamt</span>
+          <span class="progress-card-title">${UI.totalStudyDaysTitle}</span>
           <span class="progress-card-value">${totalStudyDays}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Diese Woche</span>
-          <span class="progress-card-value">${thisWeek} Tage</span>
+          <span class="progress-card-title">${UI.thisWeekTitle}</span>
+          <span class="progress-card-value">${thisWeek} ${thisWeek === 1 ? UI.daySingular : UI.dayPlural}</span>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-card-header">
-          <span class="progress-card-title">Ø Antwortzeit</span>
+          <span class="progress-card-title">${UI.avgAnswerTimeTitle}</span>
           <span class="progress-card-value">${avgTime} s</span>
         </div>
       </div>
@@ -303,17 +310,17 @@ export class ProgressMode {
         const raw: unknown = JSON.parse(reader.result as string);
         const imported = normalizeProgress(raw);
         if (!imported) {
-          this.uiManager.showError("Ungültiges Dateiformat");
+          this.uiManager.showError(UI.invalidFileFormat);
           return;
         }
         // Fehlen Notizen/Lesezeichen in der Datei (ältere Exporte), bleiben die vorhandenen erhalten.
         this.progressData = mergeImportedProgress(this.progressData, imported, raw as Record<string, unknown>);
         await this.dataManager.saveProgress(this.progressData);
         this.updateStats();
-        this.uiManager.showToast("Fortschritt erfolgreich importiert", "success");
+        this.uiManager.showToast(UI.progressImportedToast, "success");
       } catch (error) {
         console.error("Failed to import progress:", error);
-        this.uiManager.showError("Fehler beim Lesen der Datei");
+        this.uiManager.showError(UI.readFileError);
       }
     };
     reader.readAsText(file);
@@ -321,7 +328,7 @@ export class ProgressMode {
   }
 
   private confirmReset(): void {
-    if (confirm("Wirklich allen Fortschritt zurücksetzen? Dies kann nicht rückgängig gemacht werden.")) {
+    if (confirm(UI.confirmResetProgress)) {
       this.progressData = createEmptyProgress();
       this.dataManager.saveProgress(this.progressData!);
       this.updateStats();

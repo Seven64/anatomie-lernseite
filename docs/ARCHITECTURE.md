@@ -27,7 +27,7 @@ main.ts → App.ts ──► UIManager (Fassade) ──► src/ui/*   (DOM: Layo
 
 | Pfad | Inhalt |
 |------|--------|
-| `src/ui/` | `layout.ts` (Gerüst, „Über“-Tab), `StructureTree.ts`, `CuttingControls.ts`, `LayerControls.ts`, `InfoPanel.ts`, `SettingsModal.ts`, `feedback.ts` (Toast/Modal/Laden/Hover), `constants.ts`, `treeModel.ts` (reine Gruppierung) |
+| `src/ui/` | `layout.ts` (Gerüst, „Über“-Tab), `StructureTree.ts`, `CuttingControls.ts`, `LayerControls.ts`, `InfoPanel.ts`, `SettingsModal.ts`, `feedback.ts` (Toast/Modal/Laden/Hover), `constants.ts`, `icons.ts` (Icons, Leerzustände), `treeModel.ts` und `groupNames.ts` (reine Gruppierung, deutsche Gruppennamen) |
 | `src/modules/atlas/` | `AtlasScene.ts` (Renderer, Kamera, Renderschleife), `ModelRegistry.ts` (GLB laden, Meshes zuordnen, Deckkraft), `CuttingPlanes.ts`, `MuscleLayers.ts`, `ViewCube.ts`; reine Logik in `cuttingMath.ts` und `layerAssignment.ts` |
 | `src/utils/` | `DataManager.ts`, `SettingsManager.ts`, `UIManager.ts`, `PreviewViewer.ts`, `three.ts`, `sm2.ts`, `text.ts` |
 | `src/styles/` | `main.css` importiert die Teildateien in fester Reihenfolge (Kaskade!) |

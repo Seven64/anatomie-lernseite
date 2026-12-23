@@ -4,6 +4,8 @@ import { escapeHtml } from "../utils/text";
 import { UIManager } from "../utils/UIManager";
 import { SettingsManager } from "../utils/SettingsManager";
 import { ProgressData } from "../types";
+import { renderEmptyState, renderIcon } from "../ui/icons";
+import { UI } from "../i18n/de";
 
 export class NotesMode {
   private dataManager: DataManager;
@@ -33,6 +35,7 @@ export class NotesMode {
 
   private async initMode(): Promise<void> {
     await this.ensureProgressData();
+    if (!this.isActive) return; // Modus während des Ladens verlassen
     this.renderUI();
   }
 
@@ -51,35 +54,35 @@ export class NotesMode {
 
   private getNotesHTML(): string {
     return `
-      <div style="height: 100%; display: flex; flex-direction: column; padding: 20px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-          <h2 style="font-weight: 600;">Notizen & Lesezeichen</h2>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <input type="text" class="search-input" id="notes-search" placeholder="Suchen..." style="max-width: 300px;">
-            <div style="display: flex; gap: 4px; background: var(--bg-tertiary); border-radius: 8px; padding: 4px;">
-              <button class="btn btn-secondary" id="tab-notes" data-tab="notes" style="padding: 8px 16px;">Notizen</button>
-              <button class="btn btn-secondary" id="tab-bookmarks" data-tab="bookmarks" style="padding: 8px 16px;">Lesezeichen</button>
+      <div class="notes-view">
+        <div class="notes-head">
+          <h2 class="page-title">${UI.notesTitle}</h2>
+          <div class="notes-tools">
+            <input type="text" class="search-input" id="notes-search" placeholder="${UI.notesSearchPlaceholder}" aria-label="${UI.notesSearchPlaceholder}">
+            <div class="segmented">
+              <button class="segmented-item${this.currentTab === "notes" ? " active" : ""}" id="tab-notes" data-tab="notes" aria-pressed="${this.currentTab === "notes"}">${UI.modeNotes}</button>
+              <button class="segmented-item${this.currentTab === "bookmarks" ? " active" : ""}" id="tab-bookmarks" data-tab="bookmarks" aria-pressed="${this.currentTab === "bookmarks"}">${UI.bookmarksWord}</button>
             </div>
           </div>
         </div>
 
-        <div style="flex: 1; overflow-y: auto;" id="notes-content">
+        <div class="notes-list" id="notes-content">
           <!-- Content rendered dynamically -->
         </div>
 
-        <div id="note-editor" style="display: none; border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px;">
-          <h3 style="margin-bottom: 12px;">Notiz bearbeiten</h3>
+        <div class="note-editor" id="note-editor" style="display: none;">
+          <h3 class="page-section-title">${UI.editNoteTitle}</h3>
           <div class="form-group">
-            <label for="note-structure">Struktur</label>
+            <label for="note-structure">${UI.structureWord}</label>
             <select class="select" id="note-structure"></select>
           </div>
           <div class="form-group">
-            <label for="note-content">Inhalt</label>
-            <textarea class="textarea" id="note-content" rows="6" placeholder="Ihre Notiz..."></textarea>
+            <label for="note-content">${UI.contentWord}</label>
+            <textarea class="textarea" id="note-content" rows="6" placeholder="${UI.notePlaceholder}"></textarea>
           </div>
-          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px;">
-            <button class="btn btn-secondary" id="cancel-note">Abbrechen</button>
-            <button class="btn btn-primary" id="save-note">Speichern</button>
+          <div class="note-editor-actions">
+            <button class="btn btn-secondary" id="cancel-note">${UI.cancelButton}</button>
+            <button class="btn btn-primary" id="save-note">${UI.saveButton}</button>
           </div>
         </div>
       </div>
@@ -101,8 +104,11 @@ export class NotesMode {
 
   private switchTab(tab: "notes" | "bookmarks"): void {
     this.currentTab = tab;
-    document.getElementById("tab-notes")!.classList.toggle("active", tab === "notes");
-    document.getElementById("tab-bookmarks")!.classList.toggle("active", tab === "bookmarks");
+    (["notes", "bookmarks"] as const).forEach(id => {
+      const button = document.getElementById(`tab-${id}`)!;
+      button.classList.toggle("active", id === tab);
+      button.setAttribute("aria-pressed", String(id === tab));
+    });
     this.renderContent();
   }
 
@@ -133,13 +139,7 @@ export class NotesMode {
       .sort((a, b) => new Date(b[1]?.lastModified || 0).getTime() - new Date(a[1]?.lastModified || 0).getTime());
 
     if (filteredEntries.length === 0) {
-      container.innerHTML = `
-        <div style="text-align: center; padding: 60px 20px; color: var(--fg-muted);">
-          <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
-          <p>Noch keine Notizen vorhanden.</p>
-          <p style="font-size: 14px; margin-top: 8px;">Klicke im Atlas-Modus auf eine Struktur und dann auf "Notiz hinzufügen".</p>
-        </div>
-      `;
+      container.innerHTML = renderEmptyState("note", UI.noNotesText, UI.noNotesHint);
       return;
     }
 
@@ -150,17 +150,18 @@ export class NotesMode {
       const date = new Date(note.lastModified).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
       return `
-        <div class="note-item" data-id="${escapeHtml(id)}" style="border-left: 3px solid ${color};">
+        <div class="note-item" data-id="${escapeHtml(id)}">
           <div class="note-header">
-            <span class="note-structure" style="color: ${color};">${escapeHtml(name)}</span>
+            <span class="system-dot" style="background: ${color};"></span>
+            <span class="note-structure">${escapeHtml(name)}</span>
             <span class="note-system">${escapeHtml(systemLabel(structure.system))}</span>
           </div>
           <div class="note-content">${escapeHtml(note.content)}</div>
           <div class="note-meta">
             <span>${date}</span>
             <div class="note-actions">
-              <button class="btn-icon edit-note" data-id="${escapeHtml(id)}" title="Bearbeiten">✏️</button>
-              <button class="btn-icon delete-note" data-id="${escapeHtml(id)}" title="Löschen">🗑️</button>
+              <button class="btn-icon edit-note" data-id="${escapeHtml(id)}" title="${UI.editButtonTitle}" aria-label="${UI.editButtonTitle}">${renderIcon("edit")}</button>
+              <button class="btn-icon delete-note" data-id="${escapeHtml(id)}" title="${UI.deleteButtonTitle}" aria-label="${UI.deleteButtonTitle}">${renderIcon("trash")}</button>
             </div>
           </div>
         </div>
@@ -175,7 +176,7 @@ export class NotesMode {
     });
     container.querySelectorAll(".note-item").forEach(item => {
       item.addEventListener("click", (e) => {
-        if (!(e.target as HTMLElement).classList.contains("btn-icon")) this.showInAtlas((item as HTMLElement).dataset.id!);
+        if (!(e.target as HTMLElement).closest(".btn-icon")) this.showInAtlas((item as HTMLElement).dataset.id!);
       });
     });
   }
@@ -194,13 +195,7 @@ export class NotesMode {
       });
 
     if (filteredBookmarks.length === 0) {
-      container.innerHTML = `
-        <div style="text-align: center; padding: 60px 20px; color: var(--fg-muted);">
-          <div style="font-size: 48px; margin-bottom: 16px;">🔖</div>
-          <p>Keine Lesezeichen vorhanden.</p>
-          <p style="font-size: 14px; margin-top: 8px;">Klicke im Atlas-Modus auf eine Struktur und dann auf "Lesezeichen".</p>
-        </div>
-      `;
+      container.innerHTML = renderEmptyState("bookmark", UI.noBookmarksText, UI.noBookmarksHint);
       return;
     }
 
@@ -210,14 +205,15 @@ export class NotesMode {
       const color = getComputedStyle(document.documentElement).getPropertyValue(`--system-${structure.system}`).trim() || "#888";
 
       return `
-        <div class="bookmark-item" data-id="${escapeHtml(id)}" style="border-left: 3px solid ${color};">
+        <div class="bookmark-item" data-id="${escapeHtml(id)}">
           <div class="bookmark-header">
-            <span class="bookmark-structure" style="color: ${color};">${escapeHtml(name)}</span>
+            <span class="system-dot" style="background: ${color};"></span>
+            <span class="bookmark-structure">${escapeHtml(name)}</span>
             <span class="bookmark-system">${escapeHtml(systemLabel(structure.system))}</span>
           </div>
           <div class="bookmark-meta">
-            <span>${escapeHtml(structure.region ? regionLabel(structure.region) : "Unbekannte Region")}</span>
-            <button class="btn-icon remove-bookmark" data-id="${escapeHtml(id)}" title="Entfernen">🗑️</button>
+            <span>${escapeHtml(structure.region ? regionLabel(structure.region) : UI.unknownRegionText)}</span>
+            <button class="btn-icon remove-bookmark" data-id="${escapeHtml(id)}" title="${UI.removeButtonTitle}" aria-label="${UI.removeButtonTitle}">${renderIcon("trash")}</button>
           </div>
         </div>
       `;
@@ -262,11 +258,11 @@ export class NotesMode {
     const content = (document.getElementById("note-content") as HTMLTextAreaElement).value.trim();
 
     if (!content) {
-      this.uiManager.showError("Notiz darf nicht leer sein");
+      this.uiManager.showError(UI.noteEmptyError);
       return;
     }
     if (structureId !== originalId && this.progressData!.notes[structureId] &&
-      !confirm("Zu dieser Struktur gibt es bereits eine Notiz. Überschreiben?")) {
+      !confirm(UI.noteOverwriteConfirm)) {
       return;
     }
 
@@ -285,7 +281,7 @@ export class NotesMode {
   }
 
   private deleteNote(structureId: string): void {
-    if (confirm("Diese Notiz wirklich löschen?")) {
+    if (confirm(UI.noteDeleteConfirm)) {
       void this.mutate(progress => { delete progress.notes[structureId]; }).then(() => this.renderContent());
     }
   }
@@ -313,7 +309,7 @@ export class NotesMode {
     await this.ready;
     await this.ensureProgressData();
     if (!this.dataManager.getStructureSync(structureId)) {
-      this.uiManager.showError("Struktur für die Notiz nicht gefunden");
+      this.uiManager.showError(UI.noteStructureNotFound);
       return;
     }
     this.editNote(structureId);
@@ -331,7 +327,7 @@ export class NotesMode {
       this.progressData = await this.dataManager.updateProgress(change);
     } catch (error) {
       console.error("Failed to save notes:", error);
-      this.uiManager.showError("Änderung konnte nicht gespeichert werden");
+      this.uiManager.showError(UI.noteSaveError);
     }
   }
 

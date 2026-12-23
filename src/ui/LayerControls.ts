@@ -1,4 +1,5 @@
 import { BodySystem } from "../types";
+import { UI } from "../i18n/de";
 
 export type LayerPeelCallback = (system: BodySystem, depth: number, ghost: boolean) => void;
 
@@ -42,15 +43,15 @@ export class LayerControls {
     return `
       <div class="layer-peel" data-system="${system}">
         <div class="layer-peel-head">
-          <label class="layer-peel-label" for="layer-peel-${system}">Schichten abtragen</label>
+          <label class="layer-peel-label" for="layer-peel-${system}">${UI.layersTitle}</label>
           <output class="layer-peel-value" for="layer-peel-${system}"></output>
         </div>
         <input type="range" class="layer-peel-range" id="layer-peel-${system}" data-system="${system}"
-          min="0" max="1" step="1" value="${state.depth}" aria-label="Muskelschichten abtragen">
-        <div class="layer-peel-scale" aria-hidden="true"><span>Oberfläche</span><span>Tiefe</span></div>
+          min="0" max="1" step="1" value="${state.depth}" aria-label="${UI.layersAriaLabel}">
+        <div class="layer-peel-scale" aria-hidden="true"><span>${UI.layersSurface}</span><span>${UI.layersDepth}</span></div>
         <label class="layer-peel-ghost">
           <input type="checkbox" class="layer-peel-ghost-toggle" data-system="${system}" ${state.ghost ? "checked" : ""}>
-          Abgetragene Schichten transparent zeigen
+          ${UI.layersGhostLabel}
         </label>
       </div>`;
   }
@@ -111,8 +112,8 @@ export class LayerControls {
       range.disabled = true;
       ghost.disabled = true;
       output.textContent = status.kind === "computing"
-        ? `Berechne … ${Math.round(status.percent)} %`
-        : status.kind === "error" ? "Nicht verfügbar" : "Muskulatur einblenden";
+        ? `${UI.layersComputingPrefix} ${Math.round(status.percent)} %`
+        : status.kind === "error" ? UI.layersUnavailable : UI.layersShowMuscles;
       return;
     }
 
@@ -123,8 +124,8 @@ export class LayerControls {
     range.value = String(state.depth);
     const removed = status.layerCounts.slice(0, state.depth).reduce((sum, count) => sum + count, 0);
     const text = state.depth === 0
-      ? `Alle ${status.layerCounts.length} Schichten`
-      : `${state.depth} von ${status.layerCounts.length} abgetragen · ${removed} Strukturen`;
+      ? `${UI.layersAllPrefix} ${status.layerCounts.length} ${UI.layersWord}`
+      : `${state.depth} ${UI.ofWord} ${status.layerCounts.length} ${UI.layersRemovedWord} · ${removed} ${UI.structuresCountSuffix}`;
     output.textContent = text;
     range.setAttribute("aria-valuetext", text);
   }

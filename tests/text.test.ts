@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, formatGroupLabel, formatStructureName, fuzzyMatch, levenshtein, normalizeAnswer, shuffle, structureBaseName } from "../src/utils/text";
+import { escapeHtml, formatGroupLabel, formatStructureName, formatTranslatedName, fuzzyMatch, levenshtein, normalizeAnswer, shuffle, structureBaseName } from "../src/utils/text";
 
 describe("escapeHtml", () => {
   it("maskiert alle HTML-Sonderzeichen", () => {
@@ -73,6 +73,7 @@ describe("formatStructureName", () => {
     ["Longissimus thoracis muscle.e26r", "Longissimus thoracis muscle – Ansatz 26 (rechts)"],
     ["Frontal bone", "Frontal bone"],
     ["St. John muscle", "St. John muscle"],
+    ["Pterygoid process .j", "Pterygoid process"],
   ])("%s → %s", (input, expected) => {
     expect(formatStructureName(input)).toBe(expected);
   });
@@ -80,5 +81,18 @@ describe("formatStructureName", () => {
   it("liefert den reinen Namen für den Antwortvergleich", () => {
     expect(structureBaseName("Procerus muscle.o1r")).toBe("Procerus muscle");
     expect(structureBaseName("Frontal bone")).toBe("Frontal bone");
+    expect(structureBaseName("Pterygoid process .j")).toBe("Pterygoid process");
+    expect(structureBaseName(" Posterior transverse collateral sulcus.l")).toBe("Posterior transverse collateral sulcus");
+  });
+});
+
+describe("formatTranslatedName", () => {
+  it.each([
+    ["Schläfenbein (Os temporale)", "Temporal bone.l", "Schläfenbein (Os temporale) (links)"],
+    ["Musculus procerus", "Procerus muscle.o1r", "Musculus procerus – Ursprung 1 (rechts)"],
+    ["Stirnbein (Os frontale)", "Frontal bone", "Stirnbein (Os frontale)"],
+    ["Deltamuskel", "Deltoid muscle.j", "Deltamuskel"],
+  ])("%s + %s → %s", (translation, nameLatin, expected) => {
+    expect(formatTranslatedName(translation, nameLatin)).toBe(expected);
   });
 });

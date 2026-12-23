@@ -1,0 +1,6 @@
+{
+  "hinweis": "Die dokumentierten Unterschiede in data/konflikte.json bestehen aus englischen Platzhaltern (batch-001) gegenüber einer einzigen deutschen Übersetzung oder aus mehreren deutschen Werten. Alle echten Konflikte mit mehreren deutschen Werten werden durch nachtrag.json entschieden (keine unentschiedenen übrig).",
+  "durchNachtragEntschieden": 0,
+  "unentschieden": [],
+  "stichprobenEmpfehlung": "Übersetzungen vor dem Lernen stichprobenartig gegen Terminologia Anatomica/Prometheus/Sobotta prüfen, besonders Lymphknoten, Schleimbeutel und Hirnwindungen."
+}

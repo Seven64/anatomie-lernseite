@@ -4,6 +4,7 @@ import { Structure, BodySystem, QuizResult } from "../types";
 import { regionLabel, systemLabel } from "../ui/constants";
 import { PreviewViewer } from "../utils/PreviewViewer";
 import { escapeHtml, shuffle } from "../utils/text";
+import { UI } from "../i18n/de";
 
 type QuizModeType = "locate" | "identify";
 
@@ -21,6 +22,8 @@ export class QuizMode {
   private total: number = 0;
   private options: Structure[] = [];
   private isActive: boolean = false;
+  /** Zählt bei jedem Betreten/Verlassen und jeder Frage hoch; veraltete Ladevorgänge brechen damit ab. */
+  private run = 0;
   private viewer: PreviewViewer | null = null;
   private answered = false;
   private questionShownAt = 0;
@@ -62,16 +65,16 @@ export class QuizMode {
     return `
       <div class="quiz-container">
         <div class="quiz-toolbar">
-          <div class="quiz-mode-switch" role="group" aria-label="Quiz-Modus">
-            <button class="btn btn-secondary" id="mode-locate" data-mode="locate" aria-pressed="false">Wo ist …?</button>
-            <button class="btn btn-primary" id="mode-identify" data-mode="identify" aria-pressed="true">Wie heißt …?</button>
+          <div class="quiz-mode-switch" role="group" aria-label="${UI.quizModeLabel}">
+            <button class="btn btn-secondary" id="mode-locate" data-mode="locate" aria-pressed="false">${UI.locateButton}</button>
+            <button class="btn btn-primary" id="mode-identify" data-mode="identify" aria-pressed="true">${UI.identifyButton}</button>
           </div>
-          <select class="select" id="filter-system" aria-label="System filtern">
-            <option value="all">Alle Systeme</option>
+          <select class="select" id="filter-system" aria-label="${UI.filterSystemLabel}">
+            <option value="all">${UI.allSystemsOption}</option>
             ${systems.map(s => `<option value="${s}">${escapeHtml(systemLabel(s))}</option>`).join("")}
           </select>
-          <select class="select" id="filter-region" aria-label="Region filtern">
-            <option value="all">Alle Regionen</option>
+          <select class="select" id="filter-region" aria-label="${UI.filterRegionLabel}">
+            <option value="all">${UI.allRegionsOption}</option>
             ${regions.map(r => `<option value="${escapeHtml(r!)}">${escapeHtml(regionLabel(r!))}</option>`).join("")}
           </select>
         </div>
@@ -79,20 +82,20 @@ export class QuizMode {
           <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
           <span class="quiz-progress-text" id="quiz-score">0 / 0</span>
         </div>
-        <div class="quiz-question" id="quiz-question" aria-live="polite">Lade Frage...</div>
+        <div class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</div>
         <div class="quiz-stage">
           <div class="canvas-container" id="quiz-canvas"></div>
           <div class="loading-overlay" id="quiz-loading" style="display: none;">
             <div class="loading-spinner"></div>
-            <div class="loading-text">Lade 3D-Modell...</div>
+            <div class="loading-text">${UI.loadingModel}</div>
           </div>
           <div id="quiz-feedback" class="quiz-feedback" role="status" style="display: none;"></div>
         </div>
         <div class="quiz-options" id="quiz-options" style="display: none;"></div>
         <div class="quiz-answer-row">
-          <input type="text" class="search-input" id="free-text-input" placeholder="Strukturnamen eingeben..." style="display: none;" autocomplete="off">
-          <button class="btn btn-primary" id="submit-answer" style="display: none;">Prüfen</button>
-          <button class="btn btn-secondary" id="next-question">Nächste Frage</button>
+          <input type="text" class="search-input" id="free-text-input" placeholder="${UI.nameInputPlaceholder}" style="display: none;" autocomplete="off">
+          <button class="btn btn-primary" id="submit-answer" style="display: none;">${UI.checkAnswerButton}</button>
+          <button class="btn btn-secondary" id="next-question">${UI.nextQuestionButton}</button>
         </div>
       </div>
     `;
@@ -141,10 +144,11 @@ export class QuizMode {
   }
 
   private async nextQuestion(attempt = 0): Promise<void> {
+    const run = ++this.run;
     if (this.nextTimer) clearTimeout(this.nextTimer);
     this.nextTimer = null;
     if (this.structures.length === 0) {
-      document.getElementById("quiz-question")!.textContent = "Keine Strukturen für diese Filter";
+      document.getElementById("quiz-question")!.textContent = UI.noStructuresForFilter;
       return;
     }
 
@@ -155,15 +159,17 @@ export class QuizMode {
 
     this.currentStructure = this.structures[this.currentQuestionIndex++];
     this.answered = false;
+    // Jede gestellte Frage zählt einmal, auch wenn sie vor dem Laden übersprungen wird.
+    if (attempt === 0) this.total++;
 
     if (this.currentMode === "locate") {
       const name = this.settingsManager.getLabel(this.currentStructure);
-      document.getElementById("quiz-question")!.textContent = `Wo ist: ${name}?`;
+      document.getElementById("quiz-question")!.textContent = `${UI.whereIsPrefix} ${name}?`;
       document.getElementById("quiz-options")!.style.display = "none";
       document.getElementById("free-text-input")!.style.display = "none";
       document.getElementById("submit-answer")!.style.display = "none";
     } else {
-      document.getElementById("quiz-question")!.textContent = "Wie heißt die markierte Struktur?";
+      document.getElementById("quiz-question")!.textContent = UI.howIsMarkedStructure;
       document.getElementById("quiz-options")!.style.display = "grid";
       document.getElementById("free-text-input")!.style.display = "none";
       document.getElementById("submit-answer")!.style.display = "none";
@@ -171,10 +177,11 @@ export class QuizMode {
 
     document.getElementById("quiz-feedback")!.style.display = "none";
     // Strukturen ohne Geometrie überspringen (begrenzt, um Endlosschleifen zu vermeiden).
-    if (!(await this.loadScene(this.currentStructure)) && attempt < 10 && this.isActive) {
+    const loaded = await this.loadScene(this.currentStructure);
+    if (run !== this.run) return; // Modus verlassen oder nächste Frage bereits gestartet
+    if (!loaded && attempt < 10) {
       return this.nextQuestion(attempt + 1);
     }
-    this.total++;
     this.questionShownAt = performance.now();
     this.updateProgress();
   }
@@ -182,17 +189,20 @@ export class QuizMode {
   private async loadScene(structure: Structure): Promise<boolean> {
     const loading = document.getElementById("quiz-loading")!;
     loading.style.display = "flex";
+    const run = this.run;
     try {
       this.viewer ??= this.createViewer();
       if (!(await this.viewer.show(structure, this.currentMode === "identify"))) return false;
+      if (run !== this.run) return true;
       if (this.currentMode === "identify") await this.generateOptions(structure);
       return true;
     } catch (error) {
       console.error("Failed to load quiz model:", error);
-      document.getElementById("quiz-question")!.textContent = "Modell konnte nicht geladen werden";
+      const question = document.getElementById("quiz-question");
+      if (question && this.currentStructure === structure) question.textContent = UI.modelLoadError;
       return true;
     } finally {
-      loading.style.display = "none";
+      if (run === this.run) loading.style.display = "none";
     }
   }
 
@@ -282,9 +292,9 @@ export class QuizMode {
     feedback.style.display = "flex";
     feedback.innerHTML = `
       <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">
-        ${correct ? "✓ Richtig!" : "✗ Falsch"}
+        ${correct ? UI.correctFeedback : UI.wrongFeedback}
       </span>
-      <span class="feedback-detail">${correct ? "" : `Richtige Antwort: ${escapeHtml(correctName)}`}</span>
+      <span class="feedback-detail">${correct ? "" : `${UI.correctAnswerPrefix} ${escapeHtml(correctName)}`}</span>
     `;
   }
 
@@ -296,6 +306,7 @@ export class QuizMode {
   }
 
   private cleanup(): void {
+    this.run++;
     if (this.nextTimer) clearTimeout(this.nextTimer);
     this.nextTimer = null;
     this.viewer?.dispose();

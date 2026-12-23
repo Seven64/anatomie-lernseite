@@ -1,3 +1,16 @@
+# Anatomie Lernseite 1.3.0
+
+## Neu in 1.3
+
+- **Überarbeitete Oberfläche:** ruhigere Farben mit einer Akzentfarbe, besser lesbare Kontraste,
+  einheitliche Symbole und klare Leerzustände, in Hell und Dunkel.
+- **Handy:** alle Lernmodi in der Kopfzeile, die Seitenleiste startet eingeklappt, größere Tippflächen.
+- **Fachbegriffe:** alle 3.028 Strukturnamen einzeln durchgesehen, auch die Gruppen im Strukturbaum sind deutsch.
+  Seitenangaben sowie Ursprung und Ansatz stehen nun auch bei deutschen Namen.
+- **Behoben:** Fehler beim Verlassen eines Quiz, während das 3D-Modell noch lädt.
+
+---
+
 # Anatomie Lernseite 1.2.0
 
 Version 1.2 bringt eine frei bewegliche Kamera für Maus, Touchpad und Touchscreen,

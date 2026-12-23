@@ -75,7 +75,7 @@ export function formatGroupLabel(value: string): string {
   return value.replace(/_/g, " ").replace(/\b[a-z]/g, character => character.toUpperCase());
 }
 
-const SUFFIX_PATTERN = /^(.*\S)\.([a-z]*?)(\d*)([lr]?)$/;
+const SUFFIX_PATTERN = /^(.*\S)\s*\.([a-z]*?)(\d*)([lr]?)\s*$/;
 const ATTACHMENT_KINDS: Record<string, string> = { o: "Ursprung", e: "Ansatz" };
 const SIDES: Record<string, string> = { l: "links", r: "rechts" };
 
@@ -96,8 +96,20 @@ export function formatStructureName(name: string): string {
   return label;
 }
 
+/**
+ * Lesbarer Anzeigename einer Übersetzung. nameDe/nameEn enthalten nur den Basisnamen,
+ * Seite sowie Ursprung/Ansatz stehen allein in der Kennung von nameLatin:
+ * („Stirnbein“, „Frontal bone.l“) → „Stirnbein (links)“.
+ */
+export function formatTranslatedName(translation: string, nameLatin: string): string {
+  const match = SUFFIX_PATTERN.exec(nameLatin);
+  if (!match) return translation;
+  const [, , kind, number, side] = match;
+  return formatStructureName(`${translation}.${kind}${number}${side}`);
+}
+
 /** Name ohne jede Z-Anatomy-Kennung (für den Antwortvergleich im Quiz). */
 export function structureBaseName(name: string): string {
   const match = SUFFIX_PATTERN.exec(name);
-  return match ? match[1] : name;
+  return (match ? match[1] : name).trim();
 }

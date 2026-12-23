@@ -19,8 +19,7 @@
 .note-header, .bookmark-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
   margin-bottom: var(--spacing-2);
 }
 
@@ -54,4 +53,55 @@
 .note-actions, .bookmark-actions {
   display: flex;
   gap: var(--spacing-1);
+}
+
+.note-system, .bookmark-system { margin-left: auto; }
+
+.search-result-item .note-system { flex-shrink: 0; }
+
+.notes-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--spacing-6);
+}
+
+.notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.notes-head .page-title { margin: 0; }
+
+.notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.notes-tools .search-input { flex: 1 1 200px; width: auto; }
+
+.notes-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.note-editor {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border);
+}
+
+.note-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
 }

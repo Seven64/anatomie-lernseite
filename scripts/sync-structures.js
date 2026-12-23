@@ -19,8 +19,10 @@
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+// fileURLToPath statt .pathname – sonst entsteht unter Windows ein Pfad wie C:\C:\…
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MANIFEST = join(ROOT, "public/structures.json");
 const MODELS = join(ROOT, "public/models");
 

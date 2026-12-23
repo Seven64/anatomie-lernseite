@@ -9,12 +9,14 @@ import { StructureTree, TreeCallbacks } from "../ui/StructureTree";
 import { LayerStatus } from "../ui/LayerControls";
 import { systemLabel } from "../ui/constants";
 import * as feedback from "../ui/feedback";
+import { UI } from "../i18n/de";
 
 export type { TreeCallbacks } from "../ui/StructureTree";
 export type { LayerStatus } from "../ui/LayerControls";
 
 type SidebarTab = "tree" | "search" | "about";
 const SEARCH_RESULT_LIMIT = 20;
+const MOBILE_QUERY = "(max-width: 768px)";
 
 /**
  * Fassade für alle UI-Bereiche. Die Modi sprechen nur mit dieser Klasse;
@@ -58,10 +60,15 @@ export class UIManager {
     byId("tree-search").addEventListener("input", event => this.tree.filter((event.target as HTMLInputElement).value));
     byId("search-input").addEventListener("input", event => {
       const query = (event.target as HTMLInputElement).value;
-      if (query.trim()) this.setActiveSidebarTab("search");
+      if (query.trim()) {
+        this.setActiveSidebarTab("search");
+        this.setMobileSidebar(true);
+      }
       this.globalSearch(query);
     });
 
+    // Handy: 3D-Ansicht und Lernmodus zuerst, die Seitenleiste öffnet der Schalter.
+    this.setMobileSidebar(false);
     this.settingsManager.subscribe(() => this.applySettings());
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.applySettings());
     this.applySettings();
@@ -73,14 +80,14 @@ export class UIManager {
     else document.documentElement.setAttribute("data-theme", theme);
 
     const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#111824" : "#f5f7fb");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f1719" : "#f3f6f6");
 
     const toggle = document.getElementById("theme-toggle");
     if (toggle) {
       toggle.querySelector<SVGElement>(".theme-icon-sun")!.style.display = dark ? "" : "none";
       toggle.querySelector<SVGElement>(".theme-icon-moon")!.style.display = dark ? "none" : "";
-      const label = { light: "Hell", dark: "Dunkel", system: "System" }[theme];
-      toggle.title = `Thema: ${label} (klicken zum Wechseln)`;
+      const label = { light: UI.themeLight, dark: UI.themeDark, system: UI.themeSystem }[theme];
+      toggle.title = `${UI.themeLabel}: ${label} (${UI.themeTitleSuffix})`;
     }
 
     if (!this.settingsManager.get("showLabels")) this.hideHoverLabel();
@@ -88,11 +95,20 @@ export class UIManager {
   }
 
   private toggleSidebar(): void {
-    if (window.matchMedia("(max-width: 768px)").matches) {
-      document.getElementById("sidebar")!.classList.toggle("open");
-    } else {
-      document.getElementById("app-layout")!.classList.toggle("sidebar-collapsed");
+    if (window.matchMedia(MOBILE_QUERY).matches) {
+      this.setMobileSidebar(document.getElementById("sidebar")!.classList.contains("sidebar-hidden"));
+      return;
     }
+    const collapsed = document.getElementById("app-layout")!.classList.toggle("sidebar-collapsed");
+    document.getElementById("sidebar-toggle")!.setAttribute("aria-expanded", String(!collapsed));
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  /** Blendet die Seitenleiste auf schmalen Geräten ein oder aus; am Desktop ohne Wirkung. */
+  private setMobileSidebar(open: boolean): void {
+    if (!window.matchMedia(MOBILE_QUERY).matches) return;
+    document.getElementById("sidebar")!.classList.toggle("sidebar-hidden", !open);
+    document.getElementById("sidebar-toggle")!.setAttribute("aria-expanded", String(open));
     window.dispatchEvent(new Event("resize"));
   }
 
@@ -107,7 +123,12 @@ export class UIManager {
   }
 
   setActiveModeTab(mode: string): void {
-    document.querySelectorAll<HTMLElement>(".mode-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.mode === mode));
+    document.querySelectorAll<HTMLElement>(".mode-tab").forEach(tab => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle("active", active);
+      if (active) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
   }
 
   setActiveSidebarTab(tab: SidebarTab): void {
@@ -129,14 +150,16 @@ export class UIManager {
     const results: Structure[] = [];
     for (const structure of this.dataManager.getAllStructures()) {
       if (!isLearnableStructure(structure)) continue; // Beschriftungs-/Gruppenknoten ohne Geometrie
-      if (this.settingsManager.getLabel(structure).toLowerCase().includes(lower)) results.push(structure);
+      const labels = [this.settingsManager.getLabel(structure), structure.nameLatin, structure.nameDe, structure.nameEn];
+      if (labels.some(label => label?.toLowerCase().includes(lower))) results.push(structure);
       if (results.length >= SEARCH_RESULT_LIMIT) break;
     }
 
     container.innerHTML = results.length === 0
-      ? `<p class="tree-result-limit">Keine Treffer</p>`
+      ? `<p class="tree-result-limit">${UI.noResultsText}</p>`
       : results.map(structure => `
-        <div class="tree-item search-result-item" data-id="${escapeHtml(structure.id)}" style="border-left: 3px solid ${this.settingsManager.getSystemColor(structure.system)};">
+        <div class="tree-item search-result-item" data-id="${escapeHtml(structure.id)}">
+          <span class="system-dot" style="background: ${this.settingsManager.getSystemColor(structure.system)};"></span>
           <span class="tree-item-name">${escapeHtml(this.settingsManager.getLabel(structure))}</span>
           <span class="note-system">${escapeHtml(systemLabel(structure.system))}</span>
         </div>`).join("");
@@ -186,6 +209,7 @@ export class UIManager {
     this.currentStructure = structure;
     this.tree.markSelected(id);
     this.treeCallbacks?.onSelect(id);
+    this.setMobileSidebar(false);
     this.infoPanel.open();
     this.infoPanel.show(structure);
   }

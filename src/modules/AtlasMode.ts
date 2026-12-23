@@ -11,6 +11,7 @@ import { CuttingPlanes } from "./atlas/CuttingPlanes";
 import { ViewCube } from "./atlas/ViewCube";
 import { loadOrComputeLayers } from "./atlas/layerCache";
 import { countPerLayer } from "./atlas/layerAssignment";
+import { UI } from "../i18n/de";
 
 interface AtlasRuntime {
   view: AtlasScene;
@@ -30,7 +31,7 @@ interface PeelState {
 const LOADING_HTML = `
   <div class="loading-overlay atlas-loading" style="display: none;" role="status" aria-live="polite">
     <div class="loading-spinner"></div>
-    <div class="loading-text">Lade 3D-Modell …</div>
+    <div class="loading-text">${UI.atlasLoadingModel}</div>
     <div class="loading-progress"><span class="loading-progress-bar"></span></div>
   </div>`;
 const CLICK_TOLERANCE_PX = { mouse: 5, pen: 8, touch: 12 } as const;
@@ -71,7 +72,7 @@ export class AtlasMode {
     container.insertAdjacentHTML("beforeend", LOADING_HTML);
 
     const view = new AtlasScene(container, this.settingsManager);
-    const cutting = new CuttingPlanes(readCssColor("--accent-primary", "#594bd2"));
+    const cutting = new CuttingPlanes(readCssColor("--accent-primary", "#0d6672"));
     view.scene.add(cutting.helpers);
     const models = new ModelRegistry(this.dataManager, cutting.planes);
     const viewCube = new ViewCube(container, view.camera, view.controls, () => this.frameVisible("home"));
@@ -177,7 +178,7 @@ export class AtlasMode {
     const loaded = rt.models.groups.get(system);
     if (loaded) return loaded;
 
-    this.uiManager.showLoading(`Lade ${SYSTEM_LABELS[system]} …`);
+    this.uiManager.showLoading(`${UI.loadingPrefix} ${SYSTEM_LABELS[system]}${UI.ellipsisSuffix}`);
     try {
       const group = await rt.models.load(system, percent => this.uiManager.updateLoadingProgress(percent));
       if (this.rt !== rt) return null; // Modus wurde inzwischen verlassen
@@ -186,7 +187,7 @@ export class AtlasMode {
       return group;
     } catch (error) {
       console.error(`Failed to load system ${system}:`, error);
-      this.uiManager.showError(`Fehler beim Laden: ${SYSTEM_LABELS[system]}`);
+      this.uiManager.showError(`${UI.systemLoadErrorPrefix} ${SYSTEM_LABELS[system]}`);
       return null;
     } finally {
       this.uiManager.hideLoading();
