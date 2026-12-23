@@ -7,6 +7,8 @@ import {
   collectMeshes,
   createGltfLoader,
   createHighlightMaterial,
+  createRenderer,
+  DemandRenderer,
   findNodesByName,
   getNodeName,
   frameCameraToBounds,
@@ -23,12 +25,7 @@ function loadModel(glbFile: string): Promise<THREE.Group> {
   let cached = modelCache.get(glbFile);
   if (!cached) {
     sharedLoader ??= createGltfLoader();
-    cached = sharedLoader.loader.loadAsync(`./models/${glbFile}`).then(gltf => {
-      gltf.scene.traverse(child => {
-        if (child instanceof THREE.Mesh) child.geometry.computeBoundsTree();
-      });
-      return gltf.scene;
-    });
+    cached = sharedLoader.loader.loadAsync(`./models/${glbFile}`).then(gltf => gltf.scene);
     cached.catch(() => modelCache.delete(glbFile));
     modelCache.set(glbFile, cached);
   }
@@ -41,6 +38,7 @@ function loadModel(glbFile: string): Promise<THREE.Group> {
  */
 export class PreviewViewer {
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly demand: DemandRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly controls: CameraControls;
@@ -57,11 +55,11 @@ export class PreviewViewer {
   private loadToken = 0;
 
   constructor(private readonly container: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer = createRenderer();
     container.appendChild(this.renderer.domElement);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    this.demand = new DemandRenderer(this.renderer, this.scene, this.camera);
     this.controls = new CameraControls(this.camera, this.renderer.domElement);
 
     this.scene.background = readCssColor("--bg-primary", "#f3f6f6");
@@ -85,12 +83,14 @@ export class PreviewViewer {
     if (this.model) this.scene.remove(this.model);
     this.model = source.clone(true);
     this.model.updateMatrixWorld(true);
+    this.model.matrixWorldAutoUpdate = false;
     // Titel-Schriftzüge der Z-Anatomy-Gruppen ausblenden.
     this.model.traverse(child => {
       const name = getNodeName(child);
       if (name && isTitleNode(name)) child.visible = false;
     });
     this.scene.add(this.model);
+    this.demand.invalidate();
 
     const targetNodes = findNodesByName(this.model, structure.objectName);
     this.targets = new Set(targetNodes);
@@ -153,15 +153,13 @@ export class PreviewViewer {
   private resize(): void {
     const width = Math.max(this.container.clientWidth, 1);
     const height = Math.max(this.container.clientHeight, 1);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.demand.resize(width, height);
   }
 
-  private animate = (): void => {
+  private animate = (now = performance.now()): void => {
     this.animationId = requestAnimationFrame(this.animate);
-    this.controls.update();
+    this.controls.update(now);
     updateClipping(this.camera, this.controls.distance);
-    this.renderer.render(this.scene, this.camera);
+    this.demand.frame(now);
   };
 }

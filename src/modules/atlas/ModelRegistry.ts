@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BodySystem, Structure } from "../../types";
 import { DataManager, isTitleNode } from "../../utils/DataManager";
 import { createGltfLoader, disposeObject, getNodeName } from "../../utils/three";
+import { bakeTransforms, StaticBatches } from "./StaticBatches";
 
 const keyOf = (glbFile: string, objectName: string) => `${glbFile}\0${objectName}`;
 
@@ -11,6 +12,7 @@ const keyOf = (glbFile: string, objectName: string) => `${glbFile}\0${objectName
  */
 export class ModelRegistry {
   readonly groups = new Map<BodySystem, THREE.Group>();
+  private readonly batches = new Map<BodySystem, StaticBatches>();
   private readonly structureMeshes = new Map<string, THREE.Mesh[]>();
   private readonly pending = new Map<BodySystem, Promise<THREE.Group>>();
   private readonly gltf = createGltfLoader();
@@ -55,7 +57,6 @@ export class ModelRegistry {
         if (!(child instanceof THREE.Mesh)) return;
         child.castShadow = true;
         child.receiveShadow = true;
-        child.geometry.computeBoundsTree();
         const materials = Array.isArray(child.material) ? child.material : [child.material];
         materials.forEach(material => {
           material.clippingPlanes = this.clippingPlanes;
@@ -69,7 +70,12 @@ export class ModelRegistry {
     }
 
     this.assignMeshes(group, structures);
+    bakeTransforms(group);
+    const meshes = structures.flatMap(structure => this.meshesOf(structure.id));
+    this.batches.set(system, new StaticBatches(group, [...new Set(meshes)]));
     group.updateMatrixWorld(true);
+    // Die Modelle bewegen sich nie – Weltmatrizen nicht in jedem Bild neu durchlaufen.
+    group.matrixWorldAutoUpdate = false;
     this.groups.set(system, group);
     onProgress(100);
     return group;
@@ -109,10 +115,15 @@ export class ModelRegistry {
     });
   }
 
+  /** Übernimmt geänderte Sichtbarkeit und Materialien in die gesammelten Zeichenaufrufe. */
+  syncBatches(): void {
+    this.batches.forEach(batches => batches.sync());
+  }
+
   /** Setzt die Deckkraft aller Originalmaterialien eines Systems (relativ zur Ausgangsdeckkraft). */
   setOpacity(system: BodySystem, opacity: number): void {
     this.groups.get(system)?.traverse(child => {
-      if (!(child instanceof THREE.Mesh)) return;
+      if (!(child instanceof THREE.Mesh) || child.userData.isBatch) return;
       const original = child.userData.originalMaterial as THREE.Material | THREE.Material[];
       (Array.isArray(original) ? original : [original]).forEach(material => {
         const base = material.userData.baseOpacity as number;
@@ -123,11 +134,13 @@ export class ModelRegistry {
         material.depthWrite = opacity >= 1;
       });
     });
+    this.batches.get(system)?.sync();
   }
 
   dispose(): void {
     this.groups.forEach(group => disposeObject(group));
     this.groups.clear();
+    this.batches.clear();
     this.structureMeshes.clear();
     this.gltf.dispose();
   }

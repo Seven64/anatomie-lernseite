@@ -31,6 +31,7 @@ export class ViewCube {
   private readonly hover: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>;
   private readonly raycaster = new THREE.Raycaster();
   private readonly events = new AbortController();
+  private dirty = true;
 
   constructor(
     container: HTMLElement,
@@ -79,6 +80,7 @@ export class ViewCube {
 
   /** Farben aus den CSS-Variablen übernehmen (Hell/Dunkel). */
   applyTheme(): void {
+    this.dirty = true;
     const face = readCssColor("--bg-secondary", "#ffffff");
     const text = readCssColor("--fg-primary", "#16262b");
     const border = readCssColor("--border-light", "#b9c9cb");
@@ -92,10 +94,12 @@ export class ViewCube {
     this.hover.material.color.copy(accent);
   }
 
-  /** In jedem Frame aufrufen: Würfel ausrichten, Kameraflug fortsetzen, rendern. */
+  /** In jedem Frame aufrufen: Würfel ausrichten und bei Änderungen rendern. */
   update(): void {
-    const offset = this.mainCamera.position.clone().sub(this.controls.target).normalize();
-    this.camera.position.copy(offset.multiplyScalar(3));
+    const position = this.mainCamera.position.clone().sub(this.controls.target).normalize().multiplyScalar(3);
+    if (!this.dirty && position.distanceToSquared(this.camera.position) < 1e-10 && this.camera.up.equals(this.mainCamera.up)) return;
+    this.dirty = false;
+    this.camera.position.copy(position);
     this.camera.up.copy(this.mainCamera.up);
     this.camera.lookAt(0, 0, 0);
     this.renderer.render(this.scene, this.camera);
@@ -191,6 +195,7 @@ export class ViewCube {
   }
 
   private updateHover(region: THREE.Vector3 | null): void {
+    this.dirty = true;
     this.renderer.domElement.style.cursor = region ? "pointer" : "default";
     this.hover.visible = Boolean(region);
     if (!region) return;

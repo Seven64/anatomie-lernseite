@@ -4,9 +4,23 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [1.4.0] – 2026-12-23
+
+### Hinzugefügt
+- Körperregionen für alle Strukturen, neu „Schulter und Arm“ und „Hüfte und Bein“. Vorher waren 3.818 von
+  5.456 Strukturen nicht zugeordnet; jetzt stehen nur noch übergreifende Strukturen (z. B. Vagusnerv)
+  unter „Mehrere Regionen“. Zuordnung über die Lage im 3D-Modell und Namensregeln
+  (`scripts/assign-regions.mjs`, `npm run data:regions`).
+- Paket für den Microsoft Store (`npm run desktop:store`) und optionale Signatur des Installers.
+
+### Geändert
+- 3D-Ansichten laufen auf schwachen Rechnern deutlich flüssiger, ohne Details wegzulassen:
+  Es wird nur bei Änderungen gezeichnet, Schatten werden nicht mehr in jedem Bild neu berechnet,
+  Strukturen mit gleichem Material werden gesammelt gezeichnet und die Trefferprüfung entsteht erst bei Bedarf.
+  Nur in Bewegung sinkt bei zu wenig Leistung kurz die Auflösung, im Stillstand ist das Bild immer voll scharf.
 
 ### Behoben
+- Falsch zugeordnete Strukturen, z. B. Kreuzbein unter „Bauch“ und ein Fußnerv unter „Brustkorb“.
 - Auto-Update der Windows-App: Releases enthalten jetzt `latest.yml`, ohne die keine Updates gefunden wurden.
 
 ## [1.3.0] – 2026-12-23
@@ -103,6 +117,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 Erste veröffentlichte Version mit Atlas, Quiz-Modi, Karteikarten, Fortschritt,
 Notizen sowie Windows-Installer und GitHub-Pages-Deployment.
 
+[1.4.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.0.0...v1.1.0

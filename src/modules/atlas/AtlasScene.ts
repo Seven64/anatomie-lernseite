@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { CameraControls } from "../../utils/CameraControls";
 import { SettingsManager } from "../../utils/SettingsManager";
-import { addStudioLights, readCssColor, updateClipping } from "../../utils/three";
+import { addStudioLights, createRenderer, DemandRenderer, readCssColor, updateClipping } from "../../utils/three";
 
-type FrameHandler = (now: number) => void;
+/** Liefert true, wenn sich der Inhalt geändert hat und neu gezeichnet werden muss. */
+type FrameHandler = (now: number) => boolean | void;
 
 /** Renderer, Kamera, Steuerung und Renderschleife des Atlas. */
 export class AtlasScene {
@@ -11,6 +12,7 @@ export class AtlasScene {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly controls: CameraControls;
+  private readonly demand: DemandRenderer;
   private readonly frameHandlers: FrameHandler[] = [];
   private readonly resizeObserver: ResizeObserver;
   private readonly unsubscribeSettings: () => void;
@@ -18,15 +20,17 @@ export class AtlasScene {
   private cameraDistance: number;
 
   constructor(private readonly container: HTMLElement, settingsManager: SettingsManager) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer = createRenderer();
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Lichter und Modelle stehen fest: Schatten nur nach Inhaltsänderungen neu berechnen (invalidate()).
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.domElement.classList.add("atlas-canvas");
     container.appendChild(this.renderer.domElement);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
     this.camera.position.set(0, 0, 2);
+    this.demand = new DemandRenderer(this.renderer, this.scene, this.camera);
 
     this.renderer.domElement.setAttribute("aria-label", "3D-Ansicht: ziehen zum Drehen, Rad oder Pinch zum Zoomen, Pfeiltasten drehen");
     this.controls = new CameraControls(this.camera, this.renderer.domElement);
@@ -56,8 +60,15 @@ export class AtlasScene {
     return 1.2 * (this.cameraDistance / 2);
   }
 
+  /** Nach jeder Änderung an Sichtbarkeit, Material oder Schnitt aufrufen: neu zeichnen, Schatten neu berechnen. */
+  invalidate(): void {
+    this.renderer.shadowMap.needsUpdate = true;
+    this.demand.invalidate();
+  }
+
   updateBackground(): void {
     this.scene.background = readCssColor("--bg-primary", "#f3f6f6");
+    this.invalidate();
   }
 
   onFrame(handler: FrameHandler): void {
@@ -69,8 +80,8 @@ export class AtlasScene {
       this.animationId = requestAnimationFrame(loop);
       this.controls.update(now);
       updateClipping(this.camera, this.controls.distance);
-      this.frameHandlers.forEach(handler => handler(now));
-      this.renderer.render(this.scene, this.camera);
+      for (const handler of this.frameHandlers) if (handler(now)) this.demand.invalidate();
+      this.demand.frame(now);
     };
     this.animationId = requestAnimationFrame(loop);
   }
@@ -98,8 +109,6 @@ export class AtlasScene {
   private resize(): void {
     const width = Math.max(this.container.clientWidth, 1);
     const height = Math.max(this.container.clientHeight, 1);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.demand.resize(width, height);
   }
 }

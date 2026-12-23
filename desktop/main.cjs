@@ -104,7 +104,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    backgroundColor: "#f5f7fb",
+    backgroundColor: "#f3f6f6",
     title: "Anatomie Lernseite",
     webPreferences: {
       contextIsolation: true,
@@ -137,7 +137,8 @@ function createWindow() {
 
 /** Sucht im Hintergrund nach neuen Versionen auf GitHub-Releases (nur installierte App). */
 function setupAutoUpdates() {
-  if (!app.isPackaged || process.env.ANATOMIE_DISABLE_UPDATES === "1") return;
+  // Im Microsoft Store übernimmt der Store die Updates.
+  if (!app.isPackaged || process.windowsStore || process.env.ANATOMIE_DISABLE_UPDATES === "1") return;
   let autoUpdater;
   try {
     ({ autoUpdater } = require("electron-updater"));

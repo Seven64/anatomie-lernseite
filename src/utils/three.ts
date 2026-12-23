@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
+import { RenderPacer } from "./renderPacing";
 
 export const DRACO_DECODER_PATH = "./vendor/draco/";
 /** Akzentviolett: kontrastiert mit Knochen (beige), Muskeln (rot) und Gefäßen. */
@@ -10,7 +11,21 @@ export const HIGHLIGHT_COLOR = 0x7c5cff;
 // BVH-beschleunigtes Raycasting für alle Meshes aktivieren (three-mesh-bvh, MIT).
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
-THREE.Mesh.prototype.raycast = acceleratedRaycast;
+const boundingSphere = new THREE.Sphere();
+/**
+ * Die BVH entsteht erst, wenn ein Strahl ein Mesh wirklich treffen kann. Das spart beim
+ * Laden Rechenzeit und Speicher für tausende Meshes, die nie angetippt werden.
+ */
+THREE.Mesh.prototype.raycast = function (this: THREE.Mesh, raycaster: THREE.Raycaster, intersects: THREE.Intersection[]): void {
+  const { geometry } = this;
+  if (!geometry.boundsTree && geometry.getAttribute("position")) {
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    boundingSphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld);
+    if (!raycaster.ray.intersectsSphere(boundingSphere)) return;
+    geometry.computeBoundsTree();
+  }
+  acceleratedRaycast.call(this, raycaster, intersects);
+};
 
 /** GLTF-Loader mit lokalem Draco-Decoder. `dispose()` gibt den Decoder-Worker frei. */
 export function createGltfLoader(): { loader: GLTFLoader; dispose: () => void } {
@@ -86,6 +101,63 @@ export function createHighlightMaterial(clippingPlanes?: THREE.Plane[]): THREE.M
   });
 }
 
+/** Renderer für alle 3D-Ansichten; nutzt auf Laptops mit zwei Grafikchips den schnelleren. */
+export function createRenderer(): THREE.WebGLRenderer {
+  return new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+}
+
+/**
+ * Zeichnet eine Szene nur bei Bedarf: nach {@link invalidate} oder wenn sich die Kamera
+ * bewegt hat. Die Auflösung in Bewegung regelt {@link RenderPacer}.
+ */
+export class DemandRenderer {
+  private readonly pacer = new RenderPacer();
+  private readonly lastView = new THREE.Matrix4();
+  private readonly lastProjection = new THREE.Matrix4();
+  private scale = 1;
+
+  constructor(
+    private readonly renderer: THREE.WebGLRenderer,
+    private readonly scene: THREE.Scene,
+    private readonly camera: THREE.PerspectiveCamera
+  ) {
+    renderer.setPixelRatio(this.fullPixelRatio);
+    renderer.domElement.addEventListener("webglcontextrestored", () => this.invalidate());
+  }
+
+  private get fullPixelRatio(): number {
+    return Math.min(window.devicePixelRatio, 2);
+  }
+
+  invalidate(): void {
+    this.pacer.invalidate();
+  }
+
+  resize(width: number, height: number): void {
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(this.fullPixelRatio * this.scale);
+    this.renderer.setSize(width, height);
+    this.invalidate();
+  }
+
+  /** In jedem Animationsbild aufrufen. Liefert true, wenn gezeichnet wurde. */
+  frame(now: number): boolean {
+    this.camera.updateMatrixWorld();
+    const moving = !this.lastView.equals(this.camera.matrixWorld) || !this.lastProjection.equals(this.camera.projectionMatrix);
+    const plan = this.pacer.next(now, moving);
+    if (!plan.render) return false;
+    this.lastView.copy(this.camera.matrixWorld);
+    this.lastProjection.copy(this.camera.projectionMatrix);
+    if (plan.scale !== this.scale) {
+      this.scale = plan.scale;
+      this.renderer.setPixelRatio(this.fullPixelRatio * plan.scale);
+    }
+    this.renderer.render(this.scene, this.camera);
+    return true;
+  }
+}
+
 /** Gibt Geometrien, BVHs und Materialien eines Teilbaums frei. */
 export function disposeObject(root: THREE.Object3D): void {
   root.traverse(child => {
@@ -117,7 +189,7 @@ export function computeVisibleBounds(object: THREE.Object3D, target = new THREE.
   target.makeEmpty();
   object.updateMatrixWorld(true);
   object.traverseVisible(child => {
-    if (child instanceof THREE.Mesh) target.expandByObject(child);
+    if (child instanceof THREE.Mesh && !child.userData.isBatch) target.expandByObject(child);
   });
   return target;
 }
