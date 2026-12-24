@@ -27,10 +27,10 @@ describe("RenderPacer", () => {
     expect(move(new RenderPacer(), 60, 16).scale).toBe(1);
   });
 
-  it("senkt die Auflösung in langsamer Bewegung, aber nie unter die Hälfte", () => {
+  it("senkt die Auflösung in langsamer Bewegung, aber nie unter drei Viertel", () => {
     const pacer = new RenderPacer();
     expect(move(pacer, 6, 100).scale).toBeLessThan(1);
-    expect(move(pacer, 100, 100, 600).scale).toBe(0.5);
+    expect(move(pacer, 100, 100, 600).scale).toBe(0.75);
   });
 
   it("zeichnet nach der Bewegung genau einmal in voller Auflösung", () => {

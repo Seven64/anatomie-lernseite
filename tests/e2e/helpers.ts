@@ -34,6 +34,30 @@ export async function renderedCoverage(page: Page): Promise<number> {
   }, shot.toString("base64"));
 }
 
+/** Mittlere Helligkeit des Modells (0–255); fehlende oder falsche Schatten verändern sie. */
+export async function modelBrightness(page: Page): Promise<number> {
+  const shot = await page.locator("canvas.atlas-canvas").screenshot({ style: "#info-panel, .viewcube, .atlas-hover-label, .toast { visibility: hidden !important; }" });
+  return page.evaluate(async (base64: string) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) <= 30) continue;
+      sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+      count++;
+    }
+    return count > 0 ? sum / count : 0;
+  }, shot.toString("base64"));
+}
+
 /** Sammelt Konsolenfehler und nicht abgefangene Ausnahmen. */
 export function collectErrors(page: Page): string[] {
   const errors: string[] = [];

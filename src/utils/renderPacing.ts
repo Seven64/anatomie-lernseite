@@ -10,7 +10,8 @@
 const SLOW_FRAME_MS = 34;
 /** Unter dieser Dauer darf sie wieder steigen (> 50 Bilder/s). */
 const FAST_FRAME_MS = 20;
-const MIN_SCALE = 0.5;
+/** Darunter wirkt das Modell in Bewegung sichtbar unscharf. */
+const MIN_SCALE = 0.75;
 const STEP = 0.8;
 /** Ab dieser Bilddauer wird sofort reagiert statt erst zu mitteln. */
 const STALL_MS = 100;

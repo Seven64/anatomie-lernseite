@@ -43,6 +43,16 @@ describe("bakeTransforms", () => {
   });
 });
 
+describe("Trefferprüfung", () => {
+  it("bleibt richtig, wenn mehrere Meshes dieselbe Ausgangsgeometrie hatten", () => {
+    const { root, meshes } = createModel();
+    bakeTransforms(root);
+    // Die BVH sortiert die Indexliste um – jedes Mesh braucht deshalb seine eigene.
+    expect(new Set(meshes.map(mesh => mesh.geometry.index)).size).toBe(meshes.length);
+    expect(new Set(meshes.map(mesh => mesh.geometry.index!.array)).size).toBe(meshes.length);
+  });
+});
+
 describe("StaticBatches", () => {
   function setup() {
     const model = createModel();

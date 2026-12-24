@@ -97,6 +97,8 @@ _source/                   Z-Anatomy-Quelldaten (Startup.blend) – gitignored
   `AtlasScene.invalidate()` auslösen (macht `AtlasMode.refresh()`), sonst bleibt das alte Bild stehen.
 - **Gesammelte Zeichenaufrufe:** `atlas/StaticBatches.ts` fasst deckende Meshes je Material zusammen;
   `ModelRegistry.syncBatches()` übernimmt Änderungen. Transformationen sind in die Geometrie eingerechnet.
+- **Verlorene Farben:** `utils/modelMaterials.ts` ersetzt Materialien, die der Export als leuchtendes Weiß
+  ablegt (Arterien, Venen …). Jeder neue GLB-Ladeweg muss `restoreLostColors()` aufrufen.
 - **Regionen:** `structure.region` erzeugt `npm run data:regions` (`scripts/regions/`), nach jedem
   Blender-Export erneut ausführen. „multiple“ = übergreifende Strukturen.
 - **Relative Pfade:** `vite.config.ts` nutzt `base: './'`, Fetches laufen über `./…`.

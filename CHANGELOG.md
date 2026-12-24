@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.4.1] – 2026-12-24
+
+### Behoben
+- Arterien und Venen (654 Modellteile) waren reinweiß und auf hellem Grund kaum zu sehen; sie sind jetzt rot und blau.
+  Auch Magenschleimhaut, einige Lymphknoten und Siebbeinzellen haben wieder ihre Farbe.
+- Falsche Schatten im Atlas nach einem Grafik-Reset (z. B. nach Standby, Treiberneustart oder Speichermangel).
+
+### Geändert
+- In Bewegung sinkt die Auflösung auf schwachen Rechnern höchstens auf drei Viertel statt auf die Hälfte.
+
 ## [1.4.0] – 2026-12-23
 
 ### Hinzugefügt
@@ -117,6 +127,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 Erste veröffentlichte Version mit Atlas, Quiz-Modi, Karteikarten, Fortschritt,
 Notizen sowie Windows-Installer und GitHub-Pages-Deployment.
 
+[1.4.1]: https://github.com/Seven64/anatomie-lernseite/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Seven64/anatomie-lernseite/compare/v1.1.0...v1.2.0

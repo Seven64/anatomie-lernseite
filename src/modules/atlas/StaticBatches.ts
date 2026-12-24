@@ -52,7 +52,8 @@ export function bakeTransforms(root: THREE.Object3D): void {
 /** Gespiegelte Knoten kehren die Umlaufrichtung um – hier in den Dreiecken statt im Renderer. */
 function bakedIndex(source: THREE.BufferGeometry, mirrored: boolean): THREE.BufferAttribute {
   const count = source.index?.count ?? source.getAttribute("position").count;
-  if (source.index && !mirrored) return source.index;
+  // Eigene Kopie: Die BVH sortiert die Indexliste um, geteilte Listen würden die Trefferprüfung anderer Meshes stören.
+  if (source.index && !mirrored) return source.index.clone();
   const values = source.getAttribute("position").count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
   for (let i = 0; i < count; i++) {
     const from = mirrored ? i - (i % 3) + (2 - (i % 3)) : i;
