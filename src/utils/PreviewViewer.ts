@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CameraControls } from "./CameraControls";
 import { Structure } from "../types";
 import { isTitleNode } from "./DataManager";
+import { restoreLostColors } from "./modelMaterials";
 import {
   addStudioLights,
   collectMeshes,
@@ -25,7 +26,10 @@ function loadModel(glbFile: string): Promise<THREE.Group> {
   let cached = modelCache.get(glbFile);
   if (!cached) {
     sharedLoader ??= createGltfLoader();
-    cached = sharedLoader.loader.loadAsync(`./models/${glbFile}`).then(gltf => gltf.scene);
+    cached = sharedLoader.loader.loadAsync(`./models/${glbFile}`).then(gltf => {
+      restoreLostColors(gltf.scene);
+      return gltf.scene;
+    });
     cached.catch(() => modelCache.delete(glbFile));
     modelCache.set(glbFile, cached);
   }

@@ -1,6 +1,6 @@
 import { expect, Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { collectErrors, findHiddenControls, renderedCoverage, waitForAtlas } from "./helpers";
+import { collectErrors, findHiddenControls, modelBrightness, renderedCoverage, waitForAtlas } from "./helpers";
 
 /**
  * Funktionstests der Web-App (gebaute Version über `vite preview`).
@@ -100,6 +100,22 @@ test.describe("Atlas", () => {
     await page.click(".cut-reset");
     await expect(page.locator(".cut-axis-enabled[data-axis='rightLeft']")).not.toBeChecked();
     await expect.poll(() => renderedCoverage(page)).toBeGreaterThan(full * 0.9);
+  });
+
+  test("Darstellung ist nach einem Grafik-Reset unverändert", async ({ page }) => {
+    await expect.poll(() => renderedCoverage(page)).toBeGreaterThan(0.02);
+    await page.waitForTimeout(1000); // Kameraflug abwarten
+    const before = await modelBrightness(page);
+    await page.locator("canvas.atlas-canvas").evaluate(async (canvas: HTMLCanvasElement) => {
+      const extension = canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
+      const restored = new Promise(resolve => canvas.addEventListener("webglcontextrestored", resolve, { once: true }));
+      extension.loseContext();
+      await new Promise(resolve => setTimeout(resolve, 200));
+      extension.restoreContext();
+      await restored;
+    });
+    await page.waitForTimeout(1000);
+    expect(Math.abs(await modelBrightness(page) - before)).toBeLessThan(1);
   });
 
   test("Deckkraftregler verändert die Darstellung", async ({ page }) => {

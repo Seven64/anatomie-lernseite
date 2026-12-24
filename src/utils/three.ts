@@ -122,7 +122,11 @@ export class DemandRenderer {
     private readonly camera: THREE.PerspectiveCamera
   ) {
     renderer.setPixelRatio(this.fullPixelRatio);
-    renderer.domElement.addEventListener("webglcontextrestored", () => this.invalidate());
+    // Nach einem Grafik-Reset (Standby, Treiber, Speichermangel) ist auch die Schattenkarte leer.
+    renderer.domElement.addEventListener("webglcontextrestored", () => {
+      renderer.shadowMap.needsUpdate = true;
+      this.invalidate();
+    });
   }
 
   private get fullPixelRatio(): number {

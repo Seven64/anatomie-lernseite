@@ -117,11 +117,12 @@ transparent dargestellt; bei „Wo ist …?“ bleibt das Modell unverändert.
 ## Leistung der 3D-Ansichten
 
 - **Bei Bedarf zeichnen:** `DemandRenderer` zeichnet nur nach `invalidate()` oder Kamerabewegung.
-- **Schatten:** Lichter und Modelle stehen fest, die Schattenkarte wird nur nach Inhaltsänderungen erneuert.
+- **Schatten:** Lichter und Modelle stehen fest, die Schattenkarte wird nur nach Inhaltsänderungen
+  und nach einem Grafik-Reset (`webglcontextrestored`) erneuert.
 - **Gesammelte Zeichenaufrufe:** `StaticBatches` führt deckende Meshes gleichen Materials zusammen. Die
   Indexliste enthält genau die sichtbaren Strukturen; Auswahl, abgetragene Schichten und Transparenz werden
   einzeln gezeichnet. Die Einzelmeshes bleiben für Raycasts erhalten (Ebene `BATCHED_LAYER`) und teilen sich
   die Vertexpuffer mit dem Paket.
 - **BVH bei Bedarf:** Die Trefferprüfung eines Meshes entsteht erst, wenn ein Strahl es treffen kann.
-- **Auflösung:** `RenderPacer` senkt sie nur in Bewegung und nur bei zu langen Bilddauern (höchstens auf die
-  Hälfte je Richtung); im Stillstand folgt ein Bild in voller Auflösung.
+- **Auflösung:** `RenderPacer` senkt sie nur in Bewegung und nur bei zu langen Bilddauern (höchstens auf
+  drei Viertel je Richtung); im Stillstand folgt ein Bild in voller Auflösung.

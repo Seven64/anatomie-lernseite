@@ -1,4 +1,12 @@
-# Anatomie Lernseite 1.4.0
+# Anatomie Lernseite 1.4.1
+
+## Behoben in 1.4.1
+
+- **Gefäße sind wieder sichtbar:** Arterien erscheinen rot, Venen blau. Bisher waren die meisten reinweiß und
+  auf hellem Hintergrund kaum zu erkennen.
+- **Falsche Schatten im 3D-Atlas:** Nach Standby, Treiberneustart oder bei knappem Grafikspeicher blieb das
+  Modell falsch schattiert. Das Bild wird jetzt vollständig neu aufgebaut.
+- **Schärfer in Bewegung:** Auf schwachen Rechnern sinkt die Auflösung beim Drehen weniger stark.
 
 ## Neu in 1.4
 

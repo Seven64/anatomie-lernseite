@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BodySystem, Structure } from "../../types";
 import { DataManager, isTitleNode } from "../../utils/DataManager";
 import { createGltfLoader, disposeObject, getNodeName } from "../../utils/three";
+import { restoreLostColors } from "../../utils/modelMaterials";
 import { bakeTransforms, StaticBatches } from "./StaticBatches";
 
 const keyOf = (glbFile: string, objectName: string) => `${glbFile}\0${objectName}`;
@@ -52,6 +53,7 @@ export class ModelRegistry {
       const gltf = await this.gltf.loader.loadAsync(`./models/${glbFile}`, event => {
         if (event.total > 0) onProgress(((i + event.loaded / event.total) / glbFiles.length) * 90);
       });
+      restoreLostColors(gltf.scene);
       gltf.scene.traverse(child => {
         child.userData.atlasGlbFile = glbFile;
         if (!(child instanceof THREE.Mesh)) return;
