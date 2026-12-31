@@ -3,6 +3,7 @@ import { SettingsManager } from "../utils/SettingsManager";
 import { Structure } from "../types";
 import { PreviewViewer } from "../utils/PreviewViewer";
 import { escapeHtml, fuzzyMatch, shuffle, structureBaseName } from "../utils/text";
+import { renderBadge } from "../ui/icons";
 import { UI } from "../i18n/de";
 
 export class LabelQuizMode {
@@ -55,11 +56,11 @@ export class LabelQuizMode {
   private getQuizHTML(): string {
     return `
       <div class="quiz-container">
-        <div class="quiz-progress">
-          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
-          <span class="quiz-progress-text" id="quiz-score">0 / 0</span>
+        <div class="quiz-head">
+          <h2 class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</h2>
+          <div class="quiz-score">${UI.scoreLabel}<span id="quiz-score">0 / 0</span></div>
         </div>
-        <div class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
         <div class="quiz-stage">
           <div class="canvas-container" id="label-quiz-canvas"></div>
           <div class="loading-overlay" id="quiz-loading" style="display: none;">
@@ -71,7 +72,7 @@ export class LabelQuizMode {
         <div class="quiz-answer-row">
           <input type="text" class="search-input" id="answer-input" placeholder="${UI.nameInputPlaceholder}" autocomplete="off" aria-label="${UI.answerLabel}">
           <button class="btn btn-primary" id="submit-answer">${UI.checkAnswerButton}</button>
-          <button class="btn btn-secondary" id="skip-question">${UI.skipQuestionButton}</button>
+          <button class="btn" id="skip-question">${UI.skipQuestionButton}</button>
         </div>
       </div>
     `;
@@ -162,9 +163,8 @@ export class LabelQuizMode {
     const feedback = document.getElementById("quiz-feedback")!;
     feedback.style.display = "flex";
     feedback.innerHTML = `
-      <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">
-        ${correct ? UI.correctFeedback : UI.wrongFeedback}
-      </span>
+      <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">${correct
+        ? renderBadge("success", UI.correctFeedback) : renderBadge("error", UI.wrongFeedback)}</span>
       <span class="feedback-detail">${correct ? escapeHtml(correctName) : `${UI.correctAnswerPrefix} ${escapeHtml(correctName)}`}</span>
     `;
   }

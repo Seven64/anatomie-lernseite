@@ -2,7 +2,10 @@ import { DataManager } from "../utils/DataManager";
 import { SettingsManager } from "../utils/SettingsManager";
 import { LabelLanguage, UserSettings } from "../types";
 import { closeModal, showModal, showToast } from "./feedback";
+import { renderIcon } from "./icons";
 import { UI } from "../i18n/de";
+
+const formatDistance = (value: number) => `${value.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}×`;
 
 /** Einstellungsdialog inklusive Datenexport, -import und -löschung. */
 export class SettingsModal {
@@ -23,11 +26,11 @@ export class SettingsModal {
 
     return `
       <div class="modal-header">
-        <h2 class="modal-title">${UI.settings}</h2>
-        <button class="modal-close" data-close aria-label="${UI.closeLabel}">&times;</button>
+        <h2 class="modal-title" id="modal-title">${UI.settings}</h2>
+        <button class="btn-icon" data-close aria-label="${UI.closeLabel}">${renderIcon("close")}</button>
       </div>
       <div class="modal-body">
-        <div class="form-group">
+        <div class="option-row">
           <label for="setting-theme">${UI.themeLabel}</label>
           <select class="select" id="setting-theme">
             ${option("system", UI.themeSystem, settings.theme)}
@@ -35,7 +38,7 @@ export class SettingsModal {
             ${option("light", UI.themeLight, settings.theme)}
           </select>
         </div>
-        <div class="form-group">
+        <div class="option-row">
           <label for="setting-language">${UI.languageLabel}</label>
           <select class="select" id="setting-language">
             ${option("latin", UI.langLatin, settings.labelLanguage)}
@@ -43,33 +46,27 @@ export class SettingsModal {
             ${option("en", UI.langEn, settings.labelLanguage)}
           </select>
         </div>
-        <div class="form-group">
+        <div class="option-row">
           <label for="setting-daily-goal">${UI.dailyGoalLabel}</label>
           <input type="number" class="select" id="setting-daily-goal" value="${settings.dailyGoal}" min="5" max="100" step="5">
         </div>
-        <div class="form-group">
-          <label>
-            <input type="checkbox" id="setting-show-labels" ${settings.showLabels ? "checked" : ""}>
-            ${UI.showLabelsLabel}
-          </label>
+        <div class="option-row">
+          <label for="setting-camera-distance">${UI.cameraDistanceLabel}</label>
+          <div class="option-range">
+            <input type="range" id="setting-camera-distance" min="0.8" max="3.2" step="0.1" value="${settings.cameraDistance}">
+            <output id="camera-distance-value" for="setting-camera-distance">${formatDistance(settings.cameraDistance)}</output>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="setting-camera-distance">${UI.cameraDistanceLabel} <output id="camera-distance-value">${settings.cameraDistance.toFixed(1)}x</output></label>
-          <input type="range" id="setting-camera-distance" min="0.8" max="3.2" step="0.1" value="${settings.cameraDistance}">
+        <div class="option-section">
+          <label class="option-check"><input type="checkbox" id="setting-show-labels" ${settings.showLabels ? "checked" : ""}>${UI.showLabelsLabel}</label>
+          <label class="option-check"><input type="checkbox" id="setting-auto-rotate" ${settings.autoRotate ? "checked" : ""}>${UI.autoRotateLabel}</label>
         </div>
-        <div class="form-group">
-          <label>
-            <input type="checkbox" id="setting-auto-rotate" ${settings.autoRotate ? "checked" : ""}>
-            ${UI.autoRotateLabel}
-          </label>
-        </div>
-        <hr class="modal-divider">
-        <div class="form-group">
-          <label>${UI.dataManagementLabel}</label>
-          <div class="modal-button-row">
-            <button class="btn btn-secondary" id="export-data">${UI.exportDataButton}</button>
-            <button class="btn btn-secondary" id="import-data">${UI.importDataButton}</button>
-            <button class="btn btn-danger" id="clear-data">${UI.clearDataButton}</button>
+        <div class="option-section">
+          <h3>${UI.dataManagementLabel}</h3>
+          <div class="option-buttons">
+            <button class="btn" id="export-data">${renderIcon("download")}${UI.exportDataButton}</button>
+            <button class="btn" id="import-data">${renderIcon("upload")}${UI.importDataButton}</button>
+            <button class="btn btn-danger" id="clear-data">${renderIcon("trash")}${UI.clearDataButton}</button>
           </div>
           <input type="file" id="import-file" accept=".json" hidden>
         </div>
@@ -102,7 +99,7 @@ export class SettingsModal {
     });
     const distance = $<HTMLInputElement>("#setting-camera-distance");
     distance.addEventListener("input", () => {
-      $("#camera-distance-value").textContent = `${Number(distance.value).toFixed(1)}x`;
+      $("#camera-distance-value").textContent = formatDistance(Number(distance.value));
     });
     distance.addEventListener("change", () => set("cameraDistance", Number(distance.value)));
     $<HTMLInputElement>("#setting-auto-rotate").addEventListener("change", event => {

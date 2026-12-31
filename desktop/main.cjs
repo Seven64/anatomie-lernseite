@@ -104,7 +104,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    backgroundColor: "#f3f6f6",
+    backgroundColor: "#f5f5f4",
     title: "Anatomie Lernseite",
     webPreferences: {
       contextIsolation: true,

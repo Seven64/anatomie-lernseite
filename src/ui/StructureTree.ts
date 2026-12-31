@@ -70,11 +70,11 @@ export class StructureTree {
     const systems = sortByOrder([...this.structuresBySystem.keys()], SYSTEM_ORDER);
 
     this.container.innerHTML = `
+      ${this.cutting.render()}
       <div class="tree-overview">
         <span>${UI.treeOverviewSystems}</span>
         <span>${structures.length.toLocaleString("de-DE")} ${UI.structuresCountSuffix}</span>
       </div>
-      ${this.cutting.render()}
       ${systems.map(system => this.renderSystem(system)).join("")}
     `;
     LAYERED_SYSTEMS.forEach(system => this.layers.sync(system));
@@ -91,7 +91,7 @@ export class StructureTree {
       <section class="tree-group${layered ? " tree-group-layered" : ""}" data-system="${system}">
         <div class="tree-group-header">
           <input type="checkbox" class="tree-group-visibility" data-system="${system}" ${this.systemVisibility.get(system) ? "checked" : ""} aria-label="${label} ${UI.showSuffix}">
-          <div class="tree-group-color" style="background: ${this.settingsManager.getSystemColor(system)}"></div>
+          <span class="system-dot" style="background: ${this.settingsManager.getSystemColor(system)}"></span>
           <button type="button" class="tree-group-toggle" aria-expanded="false">
             <span class="tree-group-name">${label}</span>
             <span class="tree-group-count">${structures.length.toLocaleString("de-DE")}</span>

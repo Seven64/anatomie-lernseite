@@ -63,9 +63,17 @@ export function collectMeshes(objects: THREE.Object3D[]): THREE.Mesh[] {
   return [...meshes];
 }
 
-/** Liest eine CSS-Variable als Three-Farbe. */
+/**
+ * Liest eine CSS-Variable als Three-Farbe. Der Umweg über ein Element ist nötig, weil
+ * getPropertyValue() bei light-dark() nur den Ausdruck liefert, nicht die gültige Farbe.
+ */
 export function readCssColor(variable: string, fallback: string): THREE.Color {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  const probe = document.createElement("span");
+  probe.style.display = "none";
+  probe.style.color = `var(${variable}, ${fallback})`;
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
   return new THREE.Color(value || fallback);
 }
 

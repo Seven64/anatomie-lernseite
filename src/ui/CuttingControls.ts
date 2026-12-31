@@ -8,6 +8,7 @@ import {
   formatProgress,
   keyboardStep,
 } from "../modules/atlas/cuttingMath";
+import { renderIcon } from "./icons";
 import { UI } from "../i18n/de";
 
 export type CuttingPlaneChangeCallback = (axis: CuttingAxis, enabled: boolean, progress: number) => void;
@@ -42,9 +43,9 @@ export class CuttingControls {
           <span class="cut-controls-hint">${UI.cuttingAxesHint}</span>
         </summary>
         <div class="cut-controls-body">
-          <p class="cut-controls-description">${UI.cuttingHelpPrefix} <kbd>${UI.shiftKeyLabel}</kbd> ${UI.cuttingHelpSuffix}</p>
           ${CUTTING_AXES.map(({ axis, label }) => this.renderAxis(axis, label)).join("")}
-          <button type="button" class="cut-reset">${UI.resetCutsButton}</button>
+          <p class="cut-controls-description">${UI.cuttingHelpPrefix} <kbd>${UI.shiftKeyLabel}</kbd> ${UI.cuttingHelpSuffix}</p>
+          <button type="button" class="btn cut-reset">${renderIcon("reset")}${UI.resetCutsButton}</button>
         </div>
       </details>`;
   }
@@ -53,19 +54,16 @@ export class CuttingControls {
     const state = this.states[axis];
     return `
       <div class="cut-axis${state.enabled ? " active" : ""}" data-axis="${axis}">
-        <div class="cut-axis-head">
-          <label class="cut-axis-toggle">
-            <input type="checkbox" class="cut-axis-enabled" data-axis="${axis}" ${state.enabled ? "checked" : ""}>
-            <span class="cut-axis-label">${label}</span>
-          </label>
-          <output class="cut-axis-value" for="cut-progress-${axis}">${formatProgress(state.progress)}</output>
-        </div>
+        <label class="cut-axis-toggle">
+          <input type="checkbox" class="cut-axis-enabled" data-axis="${axis}" ${state.enabled ? "checked" : ""}>
+          <span>${label}</span>
+        </label>
         <div class="cut-axis-controls">
-          <button type="button" class="cut-step" data-axis="${axis}" data-step="-${CUT_STEP}" aria-label="${label}: ${UI.cutStepBackSuffix}" title="${UI.cutStepBackTitle}">−</button>
+          <button type="button" class="btn-icon cut-step" data-axis="${axis}" data-step="-${CUT_STEP}" aria-label="${label}: ${UI.cutStepBackSuffix}" title="${UI.cutStepBackTitle}">−</button>
           <input type="range" class="cut-axis-progress" data-axis="${axis}" id="cut-progress-${axis}"
             min="0" max="100" step="${CUT_FINE_STEP}" value="${state.progress}"
             aria-label="${label}, ${UI.cutPositionLabel}" aria-valuetext="${formatProgress(state.progress)}">
-          <button type="button" class="cut-step" data-axis="${axis}" data-step="${CUT_STEP}" aria-label="${label}: ${UI.cutStepForwardSuffix}" title="${UI.cutStepForwardTitle}">+</button>
+          <button type="button" class="btn-icon cut-step" data-axis="${axis}" data-step="${CUT_STEP}" aria-label="${label}: ${UI.cutStepForwardSuffix}" title="${UI.cutStepForwardTitle}">+</button>
           <input type="number" class="cut-axis-number" data-axis="${axis}" min="0" max="100" step="${CUT_FINE_STEP}"
             value="${state.progress}" inputmode="decimal" aria-label="${label}, ${UI.cutPositionPercentLabel}">
         </div>
@@ -175,6 +173,5 @@ export class CuttingControls {
     slider.setAttribute("aria-valuetext", text);
     const number = root.querySelector<HTMLInputElement>(".cut-axis-number")!;
     if (document.activeElement !== number) number.value = String(progress);
-    root.querySelector("output")!.textContent = text;
   }
 }

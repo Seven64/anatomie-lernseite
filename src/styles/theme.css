@@ -1,0 +1,86 @@
+/* Einzige Quelle für Farben, Schrift, Abstände und Bewegung (Designsprache „Talvix“).
+   light-dark(hell, dunkel) folgt color-scheme; ohne data-theme entscheidet das Betriebssystem. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:root {
+  /* Flächen und Linien */
+  --bg: light-dark(#f5f5f4, #161616);
+  --surface: light-dark(#ffffff, #1d1d1d);
+  --sunken: light-dark(#ececeb, #292929);
+  --line: light-dark(#dededc, #363636);
+  --line-strong: light-dark(#8a8a86, #7a7a7a);
+  --scrim: light-dark(rgb(20 20 20 / 0.32), rgb(0 0 0 / 0.6));
+
+  /* Text */
+  --ink: light-dark(#1b1b1a, #ececea);
+  --ink-muted: light-dark(#5a5a57, #a8a8a4);
+
+  /* Akzent: markiert nur Auswahl, Fokus und die eine Hauptaktion */
+  --accent: light-dark(#0e7569, #2ab7a5);
+  --on-accent: light-dark(#ffffff, #161616);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+  /* Bedeutung: nur für Rückmeldungen und zerstörende Aktionen */
+  --ok: light-dark(#1d6b3c, #7cc795);
+  --ok-soft: light-dark(#e6f1ea, #1d3325);
+  --warn: light-dark(#7a5200, #dcb25c);
+  --warn-soft: light-dark(#f7eed9, #3a2e14);
+  --error: light-dark(#a8201a, #f0938a);
+  --error-soft: light-dark(#f9e7e5, #43211f);
+
+  /* Kennfarben der Körpersysteme: ruhige Töne, immer zusammen mit dem Namen */
+  --system-skeletal: light-dark(#a98a4f, #d3b67c);
+  --system-muscular: light-dark(#b1534b, #d98a82);
+  --system-articular: light-dark(#80699f, #b5a2d3);
+  --system-nervous: light-dark(#3f8794, #7cc0cc);
+  --system-cardiovascular: light-dark(#a83a5a, #dd849d);
+  --system-respiratory: light-dark(#5f8a45, #9dc584);
+  --system-digestive: light-dark(#a8703a, #d8a571);
+  --system-urinary: light-dark(#8f5a9e, #c295cf);
+  --system-reproductive: light-dark(#a85485, #d892b8);
+  --system-lymphatic: light-dark(#3d8a64, #7fc6a2);
+  --system-endocrine: light-dark(#94852f, #cdbe6c);
+  --system-integumentary: light-dark(#75893a, #b2c573);
+  --system-sensory: light-dark(#4a74a8, #8bb0de);
+  --system-visceral: light-dark(#a8703a, #d8a571);
+  --system-regions: light-dark(#587189, #8fa9c2);
+  --system-insertions: light-dark(#4a7a7d, #82b3b5);
+  --system-unknown: light-dark(#77746e, #a5a199);
+
+  /* Schrift */
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 16px;
+  --text-xl: 24px;
+
+  /* Raum und Form */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --control: 28px;
+  --radius: 6px;
+  --shadow: 0 8px 32px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+  --sidebar-width: 296px;
+  --panel-width: 304px;
+
+  /* Bewegung: gedämpfte Feder, schwingt kaum über und setzt sich */
+  --settle: linear(0, 0.12 8%, 0.42 20%, 0.7 32%, 0.88 44%, 0.97 56%, 1.006 68%, 1.004 82%, 1);
+  --time: 320ms;
+  --time-fast: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

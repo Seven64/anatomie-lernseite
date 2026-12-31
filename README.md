@@ -25,6 +25,12 @@ Interaktive Web-Anwendung zum Erlernen der menschlichen Anatomie mit 3D-Modellen
 | **Fortschritt** | Dashboard mit Genauigkeit, System-Fortschritt, Schwachstellen, Lernserie |
 | **Notizen** | Persönliche Notizen & Lesezeichen pro Struktur, Export/Import |
 
+### Neu in 2.0
+
+- **Komplett neue Oberfläche** in der Designsprache von [Talvix](https://github.com/Seven64/talvix), hell und dunkel;
+  Regeln in [`docs/DESIGN.md`](docs/DESIGN.md).
+- **Statuszeile** und **Strg+K** für die Struktursuche.
+
 ### Neu in 1.4
 
 - **Flüssiger auf schwachen Rechnern:** gezeichnet wird nur bei Änderungen, gleiche Materialien werden
@@ -57,6 +63,7 @@ Interaktive Web-Anwendung zum Erlernen der menschlichen Anatomie mit 3D-Modellen
 
 | Taste | Aktion |
 |-------|--------|
+| <kbd>Strg</kbd>+<kbd>K</kbd> | Struktur suchen (in jedem Lernmodus) |
 | <kbd>Num 1</kbd> / <kbd>Strg</kbd>+<kbd>Num 1</kbd> | Ansicht von vorne / hinten |
 | <kbd>Num 3</kbd> / <kbd>Strg</kbd>+<kbd>Num 3</kbd> | Ansicht von rechts / links (Patientensicht) |
 | <kbd>Num 7</kbd> / <kbd>Strg</kbd>+<kbd>Num 7</kbd> | Ansicht von oben / unten |
@@ -238,7 +245,7 @@ anatomie-lernseite/
 ├── src/
 │   ├── main.ts, App.ts         # Einstieg, Modus-Umschaltung
 │   ├── types/index.ts          # zentrale Interfaces
-│   ├── styles/                 # main.css importiert base, layout, tree, atlas, quiz …
+│   ├── styles/                 # main.css importiert theme (Tokens), base, components, layout …
 │   ├── ui/                     # UI-Bausteine (Layout, Strukturbaum, Schnitt-/Schicht-Steuerung,
 │   │                           #   Info-Panel, Einstellungen, Toasts) + reine Baum-Logik
 │   ├── utils/

@@ -59,7 +59,7 @@ export class NotesMode {
           <h2 class="page-title">${UI.notesTitle}</h2>
           <div class="notes-tools">
             <input type="text" class="search-input" id="notes-search" placeholder="${UI.notesSearchPlaceholder}" aria-label="${UI.notesSearchPlaceholder}">
-            <div class="segmented">
+            <div class="segmented" role="group" aria-label="${UI.notesTitle}">
               <button class="segmented-item${this.currentTab === "notes" ? " active" : ""}" id="tab-notes" data-tab="notes" aria-pressed="${this.currentTab === "notes"}">${UI.modeNotes}</button>
               <button class="segmented-item${this.currentTab === "bookmarks" ? " active" : ""}" id="tab-bookmarks" data-tab="bookmarks" aria-pressed="${this.currentTab === "bookmarks"}">${UI.bookmarksWord}</button>
             </div>
@@ -81,8 +81,8 @@ export class NotesMode {
             <textarea class="textarea" id="note-content" rows="6" placeholder="${UI.notePlaceholder}"></textarea>
           </div>
           <div class="note-editor-actions">
-            <button class="btn btn-secondary" id="cancel-note">${UI.cancelButton}</button>
             <button class="btn btn-primary" id="save-note">${UI.saveButton}</button>
+            <button class="btn" id="cancel-note">${UI.cancelButton}</button>
           </div>
         </div>
       </div>
@@ -157,12 +157,10 @@ export class NotesMode {
             <span class="note-system">${escapeHtml(systemLabel(structure.system))}</span>
           </div>
           <div class="note-content">${escapeHtml(note.content)}</div>
-          <div class="note-meta">
-            <span>${date}</span>
-            <div class="note-actions">
-              <button class="btn-icon edit-note" data-id="${escapeHtml(id)}" title="${UI.editButtonTitle}" aria-label="${UI.editButtonTitle}">${renderIcon("edit")}</button>
-              <button class="btn-icon delete-note" data-id="${escapeHtml(id)}" title="${UI.deleteButtonTitle}" aria-label="${UI.deleteButtonTitle}">${renderIcon("trash")}</button>
-            </div>
+          <div class="note-meta">${date}</div>
+          <div class="note-actions">
+            <button class="btn-icon edit-note" data-id="${escapeHtml(id)}" title="${UI.editButtonTitle}" aria-label="${UI.editButtonTitle}">${renderIcon("edit")}</button>
+            <button class="btn-icon delete-note" data-id="${escapeHtml(id)}" title="${UI.deleteButtonTitle}" aria-label="${UI.deleteButtonTitle}">${renderIcon("trash")}</button>
           </div>
         </div>
       `;
@@ -211,8 +209,8 @@ export class NotesMode {
             <span class="bookmark-structure">${escapeHtml(name)}</span>
             <span class="bookmark-system">${escapeHtml(systemLabel(structure.system))}</span>
           </div>
-          <div class="bookmark-meta">
-            <span>${escapeHtml(structure.region ? regionLabel(structure.region) : UI.unknownRegionText)}</span>
+          <div class="note-meta">${escapeHtml(structure.region ? regionLabel(structure.region) : UI.unknownRegionText)}</div>
+          <div class="note-actions">
             <button class="btn-icon remove-bookmark" data-id="${escapeHtml(id)}" title="${UI.removeButtonTitle}" aria-label="${UI.removeButtonTitle}">${renderIcon("trash")}</button>
           </div>
         </div>

@@ -83,6 +83,25 @@ test.describe("Atlas", () => {
     await expect(page.locator(".tree-group-visibility[data-system='skeletal']")).toBeChecked();
   });
 
+  test("Strg+K öffnet die Suche auch bei ausgeblendeter Seitenleiste", async ({ page }) => {
+    await page.click("#sidebar-toggle");
+    await expect(page.locator("#sidebar")).toBeHidden();
+    await page.keyboard.press("Control+k");
+    await expect(page.locator("#search-input")).toBeFocused();
+    await page.keyboard.type("femur");
+    await expect(page.locator(".search-result-item").first()).toBeVisible();
+    await page.locator(".search-result-item").first().click();
+    await expect(page.locator("#status-text")).toContainText("Skelett");
+  });
+
+  test("Schließen der Strukturdetails verschiebt den Rahmen nicht", async ({ page }) => {
+    await selectViaSearch(page, "femur");
+    await page.click("[data-action='add-note']");
+    await page.locator("#info-close").evaluate(element => element.scrollIntoView());
+    expect(await page.locator("#app-layout").evaluate(element => element.scrollLeft)).toBe(0);
+    expect((await page.locator(".app-header").boundingBox())!.x).toBe(0);
+  });
+
   test("Baumfilter findet Strukturen", async ({ page }) => {
     await page.fill("#tree-search", "humerus");
     await expect(page.locator("#structure-tree .tree-item").first()).toBeVisible();
@@ -336,7 +355,7 @@ test.describe("Notizen", () => {
     await expect(page.locator(".mode-tab[data-mode='atlas']")).toHaveClass(/active/);
     await waitForAtlas(page);
     await expect(page.locator(".structure-latin")).toBeVisible();
-    await expect(page.locator("#structure-tree .tree-item.selected .tree-item-name, .info-panel .structure-name-value").first()).toBeVisible();
+    await expect(page.locator("#structure-tree .tree-item.selected .tree-item-name, .info-panel .structure-title").first()).toBeVisible();
     expect(name).toBeTruthy();
   });
 });

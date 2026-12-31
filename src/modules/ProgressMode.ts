@@ -2,7 +2,7 @@ import { DataManager, createEmptyProgress, isLearnableStructure } from "../utils
 import { SYSTEM_ORDER, sortByOrder, systemLabel } from "../ui/constants";
 import { escapeHtml } from "../utils/text";
 import { mergeImportedProgress, normalizeProgress } from "../utils/progressData";
-import { renderEmptyState } from "../ui/icons";
+import { renderEmptyState, renderIcon } from "../ui/icons";
 import { UI } from "../i18n/de";
 
 const percent = (value: number, digits = 0) =>
@@ -54,11 +54,11 @@ export class ProgressMode {
         <div class="page-inner">
         <h2 class="page-title">${UI.progressTitle}</h2>
 
-        <div class="progress-dashboard" id="overview-cards"></div>
+        <div class="stat-row" id="overview-cards"></div>
 
         <div class="page-section">
           <h3 class="page-section-title">${UI.progressBySystemTitle}</h3>
-          <div class="progress-system-list" id="system-progress"></div>
+          <div id="system-progress"></div>
         </div>
 
         <div class="page-section">
@@ -68,13 +68,13 @@ export class ProgressMode {
 
         <div class="page-section">
           <h3 class="page-section-title">${UI.streakStatsTitle}</h3>
-          <div class="progress-dashboard" id="streak-stats"></div>
+          <div class="stat-row" id="streak-stats"></div>
         </div>
 
         <div class="page-actions">
-          <button class="btn btn-primary" id="export-progress">${UI.exportProgressButton}</button>
-          <button class="btn btn-secondary" id="import-progress">${UI.importProgressButton}</button>
-          <button class="btn btn-danger-quiet" id="reset-progress">${UI.resetProgressButton}</button>
+          <button class="btn" id="export-progress">${renderIcon("download")}${UI.exportProgressButton}</button>
+          <button class="btn" id="import-progress">${renderIcon("upload")}${UI.importProgressButton}</button>
+          <button class="btn btn-danger" id="reset-progress">${renderIcon("trash")}${UI.resetProgressButton}</button>
         </div>
         <input type="file" id="import-file" accept=".json" style="display: none;">
         </div>
@@ -106,41 +106,29 @@ export class ProgressMode {
     const masteredCards = this.progressData!.flashcardProgress.filter(p => p.interval >= 30).length;
 
     container.innerHTML = `
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.totalStructuresTitle}</span>
-          <span class="progress-card-value">${totalStructures.toLocaleString("de-DE")}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.totalStructuresTitle}</span>
+        <span class="stat-value">${totalStructures.toLocaleString("de-DE")}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.quizAccuracyTitle}</span>
-          <span class="progress-card-value">${accuracy}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.quizAccuracyTitle}</span>
+        <span class="stat-value">${accuracy}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.quizTotalTitle}</span>
-          <span class="progress-card-value">${totalQuizzes}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.quizTotalTitle}</span>
+        <span class="stat-value">${totalQuizzes}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.flashcardsLearnedTitle}</span>
-          <span class="progress-card-value">${reviewedCards}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.flashcardsLearnedTitle}</span>
+        <span class="stat-value">${reviewedCards}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.masteredTitle}</span>
-          <span class="progress-card-value">${masteredCards}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.masteredTitle}</span>
+        <span class="stat-value">${masteredCards}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.bookmarksTitle}</span>
-          <span class="progress-card-value">${this.progressData!.bookmarks.length}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.bookmarksTitle}</span>
+        <span class="stat-value">${this.progressData!.bookmarks.length}</span>
       </div>
     `;
   }
@@ -154,33 +142,37 @@ export class ProgressMode {
     const quizzes = this.progressData!.quizResults;
     const cards = this.progressData!.flashcardProgress;
 
-    container.innerHTML = systems.map(system => {
+    const rows = systems.map(system => {
       const systemStructures = this.dataManager.getStructuresBySystemSync(system).filter(isLearnableStructure);
       if (systemStructures.length === 0) return "";
       const systemIds = new Set(systemStructures.map(structure => structure.id));
       const systemQuizzes = quizzes.filter(result => systemIds.has(result.structureId));
       const correct = systemQuizzes.filter(result => result.correct).length;
       const total = systemQuizzes.length;
-      const accuracy = total > 0 ? (correct / total) * 100 : 0;
       const reviewedCards = cards.filter(card => systemIds.has(card.structureId)).length;
       const cardProgress = (reviewedCards / systemStructures.length) * 100;
-      const color = this.settingsManager.getSystemColor(system);
 
       return `
-        <div class="progress-system-item">
-          <div class="progress-system-color" style="background: ${color}"></div>
-          <div class="progress-system-info">
-            <div class="progress-system-name">${escapeHtml(systemLabel(system))}</div>
-            <div class="progress-system-bar">
-              <div class="progress-system-fill" style="width: ${Math.max(accuracy, cardProgress)}%; background: ${color}"></div>
-            </div>
-          </div>
-          <div class="progress-system-stats">
-            <span>${UI.quizWord}: ${correct}/${total} (${percent(accuracy)})</span>
-            <span>${UI.cardsWord}: ${reviewedCards}/${systemStructures.length.toLocaleString("de-DE")} (${percent(cardProgress)})</span>
-          </div>
-        </div>`;
+        <tr>
+          <th scope="row"><span class="table-name"><span class="system-dot" style="background: ${this.settingsManager.getSystemColor(system)}"></span>${escapeHtml(systemLabel(system))}</span></th>
+          <td>${correct} / ${total}</td>
+          <td>${total > 0 ? percent((correct / total) * 100) : `<span class="table-empty">–</span>`}</td>
+          <td>${reviewedCards} / ${systemStructures.length.toLocaleString("de-DE")}</td>
+          <td><div class="meter" role="img" aria-label="${percent(cardProgress)}"><div class="meter-fill" style="width: ${cardProgress}%"></div></div></td>
+        </tr>`;
     }).join("");
+
+    container.innerHTML = `
+      <table class="data-table">
+        <thead><tr>
+          <th scope="col">${UI.systemWord}</th>
+          <th scope="col">${UI.quizWord}</th>
+          <th scope="col">${UI.accuracyColumn}</th>
+          <th scope="col">${UI.cardsWord}</th>
+          <th scope="col">${UI.reviewedShareColumn}</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
   }
 
   private renderWeakStructures(): void {
@@ -213,7 +205,7 @@ export class ProgressMode {
       const name = this.settingsManager.getLabel(structure);
       return `
         <div class="weak-item" data-id="${structure.id}">
-          <div class="weak-item-color" style="background: ${color}"></div>
+          <div class="system-dot" style="background: ${color}"></div>
           <span class="weak-item-name">${escapeHtml(name)}</span>
           <span class="weak-item-accuracy">${accuracy} (${w.correct}/${w.total})</span>
         </div>
@@ -263,29 +255,21 @@ export class ProgressMode {
       .toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     container.innerHTML = `
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.currentStreakTitle}</span>
-          <span class="progress-card-value">${streak} ${streak === 1 ? UI.daySingular : UI.dayPlural}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.currentStreakTitle}</span>
+        <span class="stat-value">${streak} ${streak === 1 ? UI.daySingular : UI.dayPlural}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.totalStudyDaysTitle}</span>
-          <span class="progress-card-value">${totalStudyDays}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.totalStudyDaysTitle}</span>
+        <span class="stat-value">${totalStudyDays}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.thisWeekTitle}</span>
-          <span class="progress-card-value">${thisWeek} ${thisWeek === 1 ? UI.daySingular : UI.dayPlural}</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.thisWeekTitle}</span>
+        <span class="stat-value">${thisWeek} ${thisWeek === 1 ? UI.daySingular : UI.dayPlural}</span>
       </div>
-      <div class="progress-card">
-        <div class="progress-card-header">
-          <span class="progress-card-title">${UI.avgAnswerTimeTitle}</span>
-          <span class="progress-card-value">${avgTime} s</span>
-        </div>
+      <div class="progress-card stat">
+        <span class="stat-label">${UI.avgAnswerTimeTitle}</span>
+        <span class="stat-value">${avgTime} s</span>
       </div>
     `;
   }

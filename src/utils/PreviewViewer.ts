@@ -66,7 +66,7 @@ export class PreviewViewer {
     this.demand = new DemandRenderer(this.renderer, this.scene, this.camera);
     this.controls = new CameraControls(this.camera, this.renderer.domElement);
 
-    this.scene.background = readCssColor("--bg-primary", "#f3f6f6");
+    this.scene.background = readCssColor("--surface", "#ffffff");
     addStudioLights(this.scene);
 
     this.resizeObserver = new ResizeObserver(() => this.resize());

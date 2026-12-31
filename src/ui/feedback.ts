@@ -1,13 +1,8 @@
 import { escapeHtml } from "../utils/text";
 import { UI } from "../i18n/de";
+import { renderBadge, renderIcon } from "./icons";
 
 export type ToastType = "success" | "error" | "warning";
-
-const CLOSE_ICON = `
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <line x1="18" y1="6" x2="6" y2="18"></line>
-    <line x1="6" y1="6" x2="18" y2="18"></line>
-  </svg>`;
 
 export function showToast(message: string, type: ToastType = "success"): void {
   document.querySelector(".toast")?.remove();
@@ -16,8 +11,9 @@ export function showToast(message: string, type: ToastType = "success"): void {
   toast.className = `toast ${type}`;
   toast.setAttribute("role", type === "error" ? "alert" : "status");
   toast.innerHTML = `
+    ${renderBadge(type)}
     <span class="toast-message">${escapeHtml(message)}</span>
-    <button class="toast-close" aria-label="${UI.closeLabel}">${CLOSE_ICON}</button>
+    <button class="btn-icon toast-close" aria-label="${UI.closeLabel}">${renderIcon("close", 14)}</button>
   `;
   toast.querySelector(".toast-close")!.addEventListener("click", () => toast.remove());
   document.body.appendChild(toast);
@@ -29,7 +25,7 @@ export function showModal(html: string, onOpen?: (modal: HTMLElement) => void): 
 
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
-  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">${html}</div>`;
 
   const modal = overlay.querySelector<HTMLElement>(".modal")!;
   modal.addEventListener("click", event => event.stopPropagation());

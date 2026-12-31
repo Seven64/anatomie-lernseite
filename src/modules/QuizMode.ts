@@ -4,6 +4,7 @@ import { Structure, BodySystem, QuizResult } from "../types";
 import { REGION_ORDER, regionLabel, sortByOrder, systemLabel } from "../ui/constants";
 import { PreviewViewer } from "../utils/PreviewViewer";
 import { escapeHtml, shuffle } from "../utils/text";
+import { renderBadge } from "../ui/icons";
 import { UI } from "../i18n/de";
 
 type QuizModeType = "locate" | "identify";
@@ -64,10 +65,14 @@ export class QuizMode {
     const regions = sortByOrder([...new Set(this.dataManager.getAllStructures().map(s => s.region ?? "unknown"))], REGION_ORDER);
     return `
       <div class="quiz-container">
+        <div class="quiz-head">
+          <h2 class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</h2>
+          <div class="quiz-score">${UI.scoreLabel}<span id="quiz-score">0 / 0</span></div>
+        </div>
         <div class="quiz-toolbar">
-          <div class="quiz-mode-switch" role="group" aria-label="${UI.quizModeLabel}">
-            <button class="btn btn-secondary" id="mode-locate" data-mode="locate" aria-pressed="false">${UI.locateButton}</button>
-            <button class="btn btn-primary" id="mode-identify" data-mode="identify" aria-pressed="true">${UI.identifyButton}</button>
+          <div class="segmented" role="group" aria-label="${UI.quizModeLabel}">
+            <button class="segmented-item" id="mode-locate" data-mode="locate" aria-pressed="false">${UI.locateButton}</button>
+            <button class="segmented-item" id="mode-identify" data-mode="identify" aria-pressed="true">${UI.identifyButton}</button>
           </div>
           <select class="select" id="filter-system" aria-label="${UI.filterSystemLabel}">
             <option value="all">${UI.allSystemsOption}</option>
@@ -78,11 +83,7 @@ export class QuizMode {
             ${regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(regionLabel(r))}</option>`).join("")}
           </select>
         </div>
-        <div class="quiz-progress">
-          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
-          <span class="quiz-progress-text" id="quiz-score">0 / 0</span>
-        </div>
-        <div class="quiz-question" id="quiz-question" aria-live="polite">${UI.loadingQuestion}</div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress" style="width: 0%"></div></div>
         <div class="quiz-stage">
           <div class="canvas-container" id="quiz-canvas"></div>
           <div class="loading-overlay" id="quiz-loading" style="display: none;">
@@ -95,7 +96,7 @@ export class QuizMode {
         <div class="quiz-answer-row">
           <input type="text" class="search-input" id="free-text-input" placeholder="${UI.nameInputPlaceholder}" style="display: none;" autocomplete="off">
           <button class="btn btn-primary" id="submit-answer" style="display: none;">${UI.checkAnswerButton}</button>
-          <button class="btn btn-secondary" id="next-question">${UI.nextQuestionButton}</button>
+          <button class="btn" id="next-question">${UI.nextQuestionButton}</button>
         </div>
       </div>
     `;
@@ -119,10 +120,7 @@ export class QuizMode {
   private applyModeUI(mode: QuizModeType): void {
     this.currentMode = mode;
     (["locate", "identify"] as const).forEach(type => {
-      const button = document.getElementById(`mode-${type}`)!;
-      button.classList.toggle("btn-primary", type === mode);
-      button.classList.toggle("btn-secondary", type !== mode);
-      button.setAttribute("aria-pressed", String(type === mode));
+      document.getElementById(`mode-${type}`)!.setAttribute("aria-pressed", String(type === mode));
     });
     document.getElementById("free-text-input")!.style.display = mode === "identify" ? "none" : "block";
     document.getElementById("submit-answer")!.style.display = mode === "identify" ? "none" : "inline-flex";
@@ -291,9 +289,8 @@ export class QuizMode {
     const feedback = document.getElementById("quiz-feedback")!;
     feedback.style.display = "flex";
     feedback.innerHTML = `
-      <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">
-        ${correct ? UI.correctFeedback : UI.wrongFeedback}
-      </span>
+      <span class="${correct ? "feedback-correct" : "feedback-incorrect"}">${correct
+        ? renderBadge("success", UI.correctFeedback) : renderBadge("error", UI.wrongFeedback)}</span>
       <span class="feedback-detail">${correct ? "" : `${UI.correctAnswerPrefix} ${escapeHtml(correctName)}`}</span>
     `;
   }
