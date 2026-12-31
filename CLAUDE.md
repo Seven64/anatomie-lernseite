@@ -45,7 +45,7 @@ Dateien unter ~400 Zeilen halten.
 src/
   main.ts, App.ts          Einstieg & Modus-Umschaltung
   types/index.ts           zentrale Interfaces (Structure, Progress, Settings …)
-  styles/main.css          importiert Teildateien (base, layout, tree, controls, quiz, …, atlas)
+  styles/main.css          importiert Teildateien (theme = Tokens, base, components, layout, tree, …, responsive)
   ui/                      DOM-Bausteine: layout, StructureTree, CuttingControls, LayerControls,
                            InfoPanel, SettingsModal, feedback, icons, constants,
                            treeModel + groupNames (rein)
@@ -99,6 +99,8 @@ _source/                   Z-Anatomy-Quelldaten (Startup.blend) – gitignored
   `ModelRegistry.syncBatches()` übernimmt Änderungen. Transformationen sind in die Geometrie eingerechnet.
 - **Verlorene Farben:** `utils/modelMaterials.ts` ersetzt Materialien, die der Export als leuchtendes Weiß
   ablegt (Arterien, Venen …). Jeder neue GLB-Ladeweg muss `restoreLostColors()` aufrufen.
+- **Farben:** nur über Tokens aus `styles/theme.css` (`light-dark()`). Three.js liest sie mit `readCssColor()`, nie direkt
+  über `getPropertyValue()` (liefert dort den unaufgelösten Ausdruck). Gestaltungsregeln: `docs/DESIGN.md`.
 - **Regionen:** `structure.region` erzeugt `npm run data:regions` (`scripts/regions/`), nach jedem
   Blender-Export erneut ausführen. „multiple“ = übergreifende Strukturen.
 - **Relative Pfade:** `vite.config.ts` nutzt `base: './'`, Fetches laufen über `./…`.

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CameraControls } from "../../utils/CameraControls";
 import { readCssColor } from "../../utils/three";
+import { renderIcon } from "../../ui/icons";
 
 /**
  * Navigationswürfel wie in CAD-Programmen. Der Würfel dreht sich synchron zur
@@ -19,7 +20,7 @@ const FACES: Array<{ label: string; normal: [number, number, number] }> = [
   { label: "Hinten", normal: [0, 0, -1] },
 ];
 
-const SIZE_PX = 112;
+const SIZE_PX = 96;
 const EDGE = 0.17; // Anteil der Kantenzone pro Seite (bei Würfelkante 1)
 
 export class ViewCube {
@@ -44,9 +45,9 @@ export class ViewCube {
     this.root.innerHTML = `
       <div class="viewcube-canvas" title="Ansicht wählen: Fläche, Kante oder Ecke anklicken"></div>
       <div class="viewcube-buttons">
-        <button type="button" class="viewcube-home" title="Gesamtansicht (Pos1)" aria-label="Gesamtansicht">⌂</button>
-        <button type="button" class="viewcube-rotate" data-rotate="-1" title="Um 90° nach links drehen" aria-label="Um 90 Grad nach links drehen">⟲</button>
-        <button type="button" class="viewcube-rotate" data-rotate="1" title="Um 90° nach rechts drehen" aria-label="Um 90 Grad nach rechts drehen">⟳</button>
+        <button type="button" class="btn-icon viewcube-home" title="Gesamtansicht (Pos1)" aria-label="Gesamtansicht">${renderIcon("home")}</button>
+        <button type="button" class="btn-icon viewcube-rotate" data-rotate="-1" title="Um 90° nach links drehen" aria-label="Um 90 Grad nach links drehen">${renderIcon("rotateLeft")}</button>
+        <button type="button" class="btn-icon viewcube-rotate" data-rotate="1" title="Um 90° nach rechts drehen" aria-label="Um 90 Grad nach rechts drehen">${renderIcon("rotateRight")}</button>
       </div>
       <div class="sr-only" role="group" aria-label="Standardansichten">
         ${FACES.map(face => `<button type="button" data-view="${face.normal.join(",")}">Ansicht ${face.label}</button>`).join("")}
@@ -62,7 +63,7 @@ export class ViewCube {
     this.scene.add(this.cube);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(this.cube.geometry),
-      new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45 })
+      new THREE.LineBasicMaterial({ transparent: true, opacity: 0.3 })
     );
     this.cube.add(edges);
 
@@ -81,10 +82,10 @@ export class ViewCube {
   /** Farben aus den CSS-Variablen übernehmen (Hell/Dunkel). */
   applyTheme(): void {
     this.dirty = true;
-    const face = readCssColor("--bg-secondary", "#ffffff");
-    const text = readCssColor("--fg-primary", "#16262b");
-    const border = readCssColor("--border-light", "#b9c9cb");
-    const accent = readCssColor("--accent-primary", "#0d6672");
+    const face = readCssColor("--surface", "#ffffff");
+    const text = readCssColor("--ink", "#1b1b1a");
+    const border = readCssColor("--line-strong", "#8a8a86");
+    const accent = readCssColor("--accent", "#0e7569");
     this.cube.material.forEach((material, index) => {
       material.map?.dispose();
       material.map = createLabelTexture(FACES[index].label, face, text, border);
@@ -215,8 +216,8 @@ function createLabelTexture(label: string, background: THREE.Color, text: THREE.
   context.fillStyle = `#${background.getHexString()}`;
   context.fillRect(0, 0, size, size);
   context.strokeStyle = `#${border.getHexString()}`;
-  context.lineWidth = 6;
-  context.strokeRect(3, 3, size - 6, size - 6);
+  context.lineWidth = 2;
+  context.strokeRect(1, 1, size - 2, size - 2);
   context.fillStyle = `#${text.getHexString()}`;
   context.font = "600 24px 'Segoe UI', system-ui, sans-serif";
   context.textAlign = "center";

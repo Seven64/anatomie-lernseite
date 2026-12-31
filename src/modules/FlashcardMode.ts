@@ -95,18 +95,18 @@ export class FlashcardMode {
 
     return `
       <div class="flashcard-container">
-        <div class="profile-stats">
-          <div class="profile-stat">
-            <div class="profile-stat-value" id="today-count">${this.reviewedToday}</div>
-            <div class="profile-stat-label">${UI.todayLearnedLabel}</div>
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">${UI.todayLearnedLabel}</div>
+            <div class="stat-value" id="today-count">${this.reviewedToday}</div>
           </div>
-          <div class="profile-stat">
-            <div class="profile-stat-value" id="goal-count">${this.dailyGoal}</div>
-            <div class="profile-stat-label">${UI.dailyGoalWord}</div>
+          <div class="stat">
+            <div class="stat-label">${UI.dailyGoalWord}</div>
+            <div class="stat-value" id="goal-count">${this.dailyGoal}</div>
           </div>
-          <div class="profile-stat">
-            <div class="profile-stat-value" id="due-count">${dueCount}</div>
-            <div class="profile-stat-label">${UI.dueWord}</div>
+          <div class="stat">
+            <div class="stat-label">${UI.dueWord}</div>
+            <div class="stat-value" id="due-count">${dueCount.toLocaleString("de-DE")}</div>
           </div>
         </div>
 
@@ -131,12 +131,12 @@ export class FlashcardMode {
         <div class="flashcard-stats" id="card-stats" style="display: none;"></div>
 
         <div class="flashcard-complete" id="flashcard-complete" hidden>
-          <div class="flashcard-complete-icon">${renderIcon("done", 48)}</div>
+          <div class="flashcard-complete-icon">${renderIcon("done", 32)}</div>
           <h2 id="flashcard-complete-title"></h2>
           <p id="flashcard-complete-text"></p>
           <div class="flashcard-complete-actions">
             <button class="btn btn-primary" id="continue-btn">${UI.continuePracticingButton}</button>
-            <button class="btn btn-secondary" id="reset-btn">${UI.reshuffleButton}</button>
+            <button class="btn" id="reset-btn">${UI.reshuffleButton}</button>
           </div>
         </div>
 
@@ -189,7 +189,7 @@ export class FlashcardMode {
     document.getElementById("card-front")!.textContent = frontName;
     document.getElementById("card-back")!.innerHTML = `
       ${structure.nameDe ? `<div class="flashcard-answer-title">${escapeHtml(formatTranslatedName(structure.nameDe, structure.nameLatin))}</div>` : ""}
-      <dl class="flashcard-facts">
+      <dl class="facts">
         <dt>${UI.langEn}</dt><dd>${escapeHtml(formatStructureName(structure.nameLatin))}</dd>
         <dt>${UI.systemWord}</dt><dd>${escapeHtml(systemLabel(structure.system))}</dd>
         <dt>${UI.regionWord}</dt><dd>${escapeHtml(regionLabel(structure.region ?? "unknown"))}</dd>

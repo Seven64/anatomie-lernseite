@@ -75,7 +75,7 @@ export class AtlasMode {
     container.insertAdjacentHTML("beforeend", LOADING_HTML);
 
     const view = new AtlasScene(container, this.settingsManager);
-    const cutting = new CuttingPlanes(readCssColor("--accent-primary", "#0d6672"));
+    const cutting = new CuttingPlanes(readCssColor("--accent", "#0e7569"));
     view.scene.add(cutting.helpers);
     const models = new ModelRegistry(this.dataManager, cutting.planes);
     const viewCube = new ViewCube(container, view.camera, view.controls, () => this.frameVisible("home"));

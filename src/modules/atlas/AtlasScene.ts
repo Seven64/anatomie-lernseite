@@ -67,7 +67,7 @@ export class AtlasScene {
   }
 
   updateBackground(): void {
-    this.scene.background = readCssColor("--bg-primary", "#f3f6f6");
+    this.scene.background = readCssColor("--surface", "#ffffff");
     this.invalidate();
   }
 

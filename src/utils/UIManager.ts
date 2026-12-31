@@ -42,7 +42,7 @@ export class UIManager {
 
   private bindEvents(): void {
     const byId = (id: string) => document.getElementById(id)!;
-    byId("sidebar-toggle").addEventListener("click", () => this.toggleSidebar());
+    byId("sidebar-toggle").addEventListener("click", () => this.setSidebar(!this.sidebarOpen));
     byId("theme-toggle").addEventListener("click", () => this.toggleTheme());
     byId("settings-btn").addEventListener("click", () => this.settingsModal.open());
     byId("info-close").addEventListener("click", () => this.infoPanel.close());
@@ -62,13 +62,19 @@ export class UIManager {
       const query = (event.target as HTMLInputElement).value;
       if (query.trim()) {
         this.setActiveSidebarTab("search");
-        this.setMobileSidebar(true);
+        if (!this.sidebarOpen) this.setSidebar(true);
       }
       this.globalSearch(query);
     });
 
+    document.addEventListener("keydown", event => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || document.querySelector(".modal-overlay")) return;
+      event.preventDefault();
+      (byId("search-input") as HTMLInputElement).select();
+    });
+
     // Handy: 3D-Ansicht und Lernmodus zuerst, die Seitenleiste öffnet der Schalter.
-    this.setMobileSidebar(false);
+    this.closeMobileSidebar();
     this.settingsManager.subscribe(() => this.applySettings());
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.applySettings());
     this.applySettings();
@@ -80,7 +86,7 @@ export class UIManager {
     else document.documentElement.setAttribute("data-theme", theme);
 
     const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f1719" : "#f3f6f6");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#161616" : "#f5f5f4");
 
     const toggle = document.getElementById("theme-toggle");
     if (toggle) {
@@ -91,25 +97,32 @@ export class UIManager {
     }
 
     if (!this.settingsManager.get("showLabels")) this.hideHoverLabel();
+    this.updateStatus();
     window.dispatchEvent(new CustomEvent("theme-applied"));
   }
 
-  private toggleSidebar(): void {
-    if (window.matchMedia(MOBILE_QUERY).matches) {
-      this.setMobileSidebar(document.getElementById("sidebar")!.classList.contains("sidebar-hidden"));
-      return;
-    }
-    const collapsed = document.getElementById("app-layout")!.classList.toggle("sidebar-collapsed");
-    document.getElementById("sidebar-toggle")!.setAttribute("aria-expanded", String(!collapsed));
+  private get sidebarOpen(): boolean {
+    return !document.getElementById("app-layout")!.classList.contains("sidebar-collapsed");
+  }
+
+  private setSidebar(open: boolean): void {
+    document.getElementById("app-layout")!.classList.toggle("sidebar-collapsed", !open);
+    document.getElementById("sidebar-toggle")!.setAttribute("aria-expanded", String(open));
     window.dispatchEvent(new Event("resize"));
   }
 
-  /** Blendet die Seitenleiste auf schmalen Geräten ein oder aus; am Desktop ohne Wirkung. */
-  private setMobileSidebar(open: boolean): void {
-    if (!window.matchMedia(MOBILE_QUERY).matches) return;
-    document.getElementById("sidebar")!.classList.toggle("sidebar-hidden", !open);
-    document.getElementById("sidebar-toggle")!.setAttribute("aria-expanded", String(open));
-    window.dispatchEvent(new Event("resize"));
+  /** Auf schmalen Geräten verdeckt die Seitenleiste den Inhalt und schließt sich nach der Auswahl. */
+  private closeMobileSidebar(): void {
+    if (window.matchMedia(MOBILE_QUERY).matches) this.setSidebar(false);
+  }
+
+  /** Statuszeile: links Auswahl oder laufender Vorgang, rechts Bestand und Beschriftungssprache. */
+  private updateStatus(busyText?: string): void {
+    const structure = this.currentStructure;
+    document.getElementById("status-text")!.textContent = busyText
+      ?? (structure ? `${this.settingsManager.getLabel(structure)} · ${systemLabel(structure.system)}` : UI.statusReady);
+    document.getElementById("status-language")!.textContent =
+      { latin: UI.langLatin, de: UI.langDe, en: UI.langEn }[this.settingsManager.get("labelLanguage")];
   }
 
   private toggleTheme(): void {
@@ -161,7 +174,7 @@ export class UIManager {
         <div class="tree-item search-result-item" data-id="${escapeHtml(structure.id)}">
           <span class="system-dot" style="background: ${this.settingsManager.getSystemColor(structure.system)};"></span>
           <span class="tree-item-name">${escapeHtml(this.settingsManager.getLabel(structure))}</span>
-          <span class="note-system">${escapeHtml(systemLabel(structure.system))}</span>
+          <span class="result-system">${escapeHtml(systemLabel(structure.system))}</span>
         </div>`).join("");
     container.querySelectorAll<HTMLElement>(".search-result-item").forEach(item => {
       item.addEventListener("click", () => this.selectStructure(item.dataset.id!));
@@ -175,6 +188,7 @@ export class UIManager {
   renderStructureTree(structures: Structure[], callbacks: TreeCallbacks, initiallyVisibleSystems: BodySystem[] = []): void {
     this.treeCallbacks = callbacks;
     this.tree.render(structures, callbacks, initiallyVisibleSystems);
+    document.getElementById("status-count")!.textContent = `${structures.length.toLocaleString("de-DE")} ${UI.structuresCountSuffix}`;
   }
 
   resetCuttingControls(): void {
@@ -209,15 +223,17 @@ export class UIManager {
     this.currentStructure = structure;
     this.tree.markSelected(id);
     this.treeCallbacks?.onSelect(id);
-    this.setMobileSidebar(false);
+    this.closeMobileSidebar();
     this.infoPanel.open();
     this.infoPanel.show(structure);
+    this.updateStatus();
   }
 
   clearStructureSelection(): void {
     this.currentStructure = null;
     this.tree.markSelected(null);
     this.infoPanel.clear();
+    this.updateStatus();
   }
 
   getCurrentStructure(): Structure | null {
@@ -244,6 +260,7 @@ export class UIManager {
 
   showLoading(text: string): void {
     feedback.showLoading(text);
+    this.updateStatus(text);
   }
 
   updateLoadingProgress(percent: number): void {
@@ -252,6 +269,7 @@ export class UIManager {
 
   hideLoading(): void {
     feedback.hideLoading();
+    this.updateStatus();
   }
 
   showError(message: string): void {

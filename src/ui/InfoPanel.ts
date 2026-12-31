@@ -3,6 +3,7 @@ import { SettingsManager } from "../utils/SettingsManager";
 import { escapeHtml, formatStructureName, formatTranslatedName } from "../utils/text";
 import { regionLabel, systemLabel } from "./constants";
 import { INFO_PANEL_EMPTY_HTML } from "./layout";
+import { renderIcon } from "./icons";
 import { UI } from "../i18n/de";
 
 /** Rechte Seitenleiste mit Namen, Metadaten und Aktionen zur gewählten Struktur. */
@@ -30,8 +31,8 @@ export class InfoPanel {
     if (!content) return;
     // Nach „Ausblenden“ der gewählten Struktur muss die Ansicht weiterhin zurücksetzbar sein.
     content.innerHTML = `${INFO_PANEL_EMPTY_HTML}
-      <div class="structure-actions">
-        <button class="btn btn-secondary" data-action="reset-view">${UI.resetViewButton}</button>
+      <div class="structure-links">
+        <button class="btn btn-quiet" data-action="reset-view">${renderIcon("reset")}${UI.resetViewButton}</button>
       </div>`;
     content.querySelector("[data-action='reset-view']")!
       .addEventListener("click", () => window.dispatchEvent(new CustomEvent("reset-view")));
@@ -41,33 +42,25 @@ export class InfoPanel {
     const content = document.getElementById("info-content");
     if (!content) return;
     const color = this.settingsManager.getSystemColor(structure.system);
-    const nameRow = (label: string, value: string | undefined, extraClass = "") => value ? `
-      <div class="structure-name-row">
-        <span class="structure-name-label">${label}:</span>
-        <span class="structure-name-value ${extraClass}">${escapeHtml(value)}</span>
-      </div>` : "";
+    const latin = formatStructureName(structure.nameLatin);
+    const title = structure.nameDe ? formatTranslatedName(structure.nameDe, structure.nameLatin) : latin;
 
     content.innerHTML = `
       <div class="structure-info">
-        <div class="structure-names">
-          ${structure.nameDe ? `<h4 class="structure-title">${escapeHtml(formatTranslatedName(structure.nameDe, structure.nameLatin))}</h4>` : ""}
-          ${nameRow(UI.langEn, formatStructureName(structure.nameLatin), "structure-latin")}
-        </div>
-        <div class="structure-meta">
-          <div class="structure-meta-item">
-            <span class="structure-meta-label">${UI.systemWord}:</span>
-            <span class="structure-meta-value">
-              <span class="structure-system-badge"><span class="system-dot" style="background: ${color};"></span>${escapeHtml(systemLabel(structure.system))}</span>
-            </span>
-          </div>
-          ${structure.region ? `<div class="structure-meta-item"><span class="structure-meta-label">${UI.regionWord}:</span><span class="structure-meta-value">${escapeHtml(regionLabel(structure.region))}</span></div>` : ""}
-        </div>
+        <h3 class="structure-title">${escapeHtml(title)}</h3>
+        <dl class="facts">
+          <dt>${UI.langEn}</dt><dd class="structure-latin">${escapeHtml(latin)}</dd>
+          <dt>${UI.systemWord}</dt><dd><span class="system-dot" style="background: ${color};"></span>${escapeHtml(systemLabel(structure.system))}</dd>
+          ${structure.region ? `<dt>${UI.regionWord}</dt><dd>${escapeHtml(regionLabel(structure.region))}</dd>` : ""}
+        </dl>
         <div class="structure-actions">
-          <button class="btn btn-primary" data-action="isolate-structure">${UI.isolateButton}</button>
-          <button class="btn btn-secondary" data-action="hide-structure">${UI.hideStructureButton}</button>
-          <button class="btn btn-secondary" data-action="reset-view">${UI.resetViewButton}</button>
-          <button class="btn btn-secondary" data-action="add-note">${UI.addNoteButton}</button>
-          <button class="btn btn-secondary" data-action="toggle-bookmark">${UI.toggleBookmarkButton}</button>
+          <button class="btn btn-primary" data-action="isolate-structure">${renderIcon("isolate")}${UI.isolateButton}</button>
+          <button class="btn" data-action="hide-structure">${renderIcon("hide")}${UI.hideStructureButton}</button>
+        </div>
+        <div class="structure-links">
+          <button class="btn btn-quiet" data-action="reset-view">${renderIcon("reset")}${UI.resetViewButton}</button>
+          <button class="btn btn-quiet" data-action="add-note">${renderIcon("note")}${UI.addNoteButton}</button>
+          <button class="btn btn-quiet" data-action="toggle-bookmark">${renderIcon("bookmark")}${UI.toggleBookmarkButton}</button>
         </div>
       </div>
     `;

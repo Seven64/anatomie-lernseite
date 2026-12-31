@@ -1,150 +1,44 @@
-/* ---------------------------------------------------------------------------
-   Modals
-   --------------------------------------------------------------------------- */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 20, 23, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-4);
-  z-index: 1000;
-  animation: fadeIn var(--transition-fast);
-}
+/* Dialoge und Meldungen */
+.modal-overlay { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: var(--space-3); background: var(--scrim); }
+.modal { display: flex; flex-direction: column; width: 460px; max-width: 100%; max-height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); animation: settle var(--time) var(--settle); }
+.modal-header { display: flex; flex: none; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-3) 0 var(--space-4); }
+.modal-title { font-size: 15px; }
+/* Ohne min-height: 0 schrumpft der Inhalt nicht und die Fußzeile überdeckt ihn. */
+.modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-4); }
+.modal-footer { display: flex; flex: none; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+/* Bezeichnung links, Bedienung rechts */
+.form-group { display: grid; gap: var(--space-1); margin-bottom: 12px; }
+.form-group > label { font-size: var(--text-sm); color: var(--ink-muted); }
+.option-row { display: grid; grid-template-columns: 1fr 228px; align-items: center; gap: var(--space-3); min-height: 36px; }
+.option-row > label { color: var(--ink-muted); }
+.option-range { display: flex; align-items: center; gap: var(--space-2); }
+.option-range input { flex: 1; }
+.option-range output { font-family: var(--mono); font-size: var(--text-sm); }
+.option-check { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; cursor: pointer; }
+.option-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.option-section h3 { margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); }
+.option-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-.modal {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 100%;
-  max-height: 90vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  animation: slideUp var(--transition-normal);
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-4) var(--spacing-5);
-  border-bottom: 1px solid var(--border);
-}
-
-.modal-title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-
-.modal-close {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: var(--fg-secondary);
-  font-size: var(--font-size-2xl);
-  cursor: pointer;
-  border-radius: var(--radius-md);
-}
-
-.modal-close:hover {
-  background: var(--bg-hover);
-  color: var(--fg-primary);
-}
-
-.modal-body {
-  padding: var(--spacing-5);
-  overflow-y: auto;
-  flex: 1 1 auto;
-  /* Ohne min-height: 0 schrumpft der Inhalt nicht und die Fußzeile überdeckt ihn. */
-  min-height: 0;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4) var(--spacing-5);
-  border-top: 1px solid var(--border);
-}
-
-/* ---------------------------------------------------------------------------
-   Toasts
-   --------------------------------------------------------------------------- */
 .toast {
   position: fixed;
-  bottom: var(--spacing-4);
-  right: var(--spacing-4);
+  right: var(--space-3);
+  bottom: 40px;
+  z-index: 400;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-4);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  z-index: 1000;
-  min-width: 280px;
+  gap: var(--space-2);
   max-width: 400px;
-  animation: slideInRight var(--transition-normal);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: settle var(--time) var(--settle);
 }
+.toast-message { flex: 1; }
 
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.toast.success {
-  border-color: var(--accent-success);
-}
-
-.toast.error {
-  border-color: var(--accent-danger);
-}
-
-.toast.warning {
-  border-color: var(--accent-warning);
-}
-
-.toast-message {
-  font-size: var(--font-size-sm);
-  color: var(--fg-primary);
-}
-
-.toast-close {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: var(--fg-muted);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.toast-close:hover {
-  background: var(--bg-hover);
-  color: var(--fg-primary);
-}
+/* Art der Meldung: Symbol auf getönter Fläche */
+.badge { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 24px; padding: 0 6px; border-radius: var(--radius); font-weight: 600; background: var(--ok-soft); color: var(--ok); }
+.badge-error { background: var(--error-soft); color: var(--error); }
+.badge-warning { background: var(--warn-soft); color: var(--warn); }

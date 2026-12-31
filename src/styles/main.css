@@ -1,18 +1,13 @@
-/* ==========================================================================
-   Anatomie Lernseite — Design System
-   Einstiegspunkt: Teildateien werden von Vite zu einem Bundle zusammengeführt.
-   Die Reihenfolge ist für die Kaskade relevant.
-   ========================================================================== */
+/* Einstiegspunkt: Vite führt die Teildateien zusammen. Die Reihenfolge zählt für die Kaskade. */
+@import "./theme.css";
 @import "./base.css";
+@import "./components.css";
 @import "./layout.css";
 @import "./tree.css";
 @import "./controls.css";
+@import "./atlas.css";
 @import "./quiz.css";
 @import "./flashcards.css";
-@import "./progress.css";
-@import "./notes.css";
+@import "./pages.css";
 @import "./overlays.css";
-@import "./components.css";
 @import "./responsive.css";
-@import "./utilities.css";
-@import "./atlas.css";

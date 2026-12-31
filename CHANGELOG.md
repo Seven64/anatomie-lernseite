@@ -4,6 +4,24 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.0] – 2026-12-31
+
+### Hinzugefügt
+- Statuszeile mit gewählter Struktur, Ladevorgang, Strukturanzahl, Beschriftungssprache und Version.
+- Strg+K springt in die Struktursuche.
+
+### Geändert
+- Oberfläche vollständig neu in der Designsprache von Talvix: neue Farb-, Schrift- und Abstandswerte
+  (`src/styles/theme.css`), Unterstrich-Reiter, Linien statt Karten, ein Icon-Set, Dialoge mit Bezeichnung links.
+- Der Schalter „Strukturen“ blendet die Seitenleiste ganz aus; eine Suche blendet sie wieder ein.
+- Fortschritt nach System als Tabelle. Der Balken zeigt nur noch den Anteil gelernter Karten, vorher den höheren
+  Wert aus Quiz-Genauigkeit und Kartenanteil.
+- Handy: alle Lernmodi in einer Zeile, Meldungen erscheinen oben statt über den Antwortknöpfen.
+- Neues Programmsymbol (App, Installer, Store).
+
+### Behoben
+- Suche bei eingeklappter Seitenleiste zeigte keine Treffer.
+
 ## [1.4.1] – 2026-12-24
 
 ### Behoben

@@ -16,6 +16,6 @@ main().catch(error => {
   message.setAttribute("role", "alert");
   message.textContent = UI.startupError;
   message.style.padding = "24px";
-  message.style.color = "var(--fg-primary)";
+  message.style.color = "var(--ink)";
   app.replaceChildren(message);
 });

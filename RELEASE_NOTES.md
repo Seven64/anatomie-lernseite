@@ -1,3 +1,24 @@
+# Anatomie Lernseite 2.0.0
+
+## Neu in 2.0
+
+- **Komplett neue Oberfläche:** ruhig, dicht und klar gegliedert in der Designsprache von Talvix. Neutrale Flächen,
+  feine Linien statt Karten und eine einzige Akzentfarbe, die zeigt, wo du gerade bist. In Hell und Dunkel.
+- **Mehr Platz für das 3D-Modell:** Der Strukturbaum ist kompakter und lässt sich ganz ausblenden.
+- **Schneller suchen:** Strg+K springt aus jedem Lernmodus in die Struktursuche.
+- **Statuszeile:** zeigt die gewählte Struktur, laufende Ladevorgänge, Beschriftungssprache und Version.
+- **Fortschritt als Tabelle:** Quiz-Genauigkeit und gelernte Karten je Körpersystem stehen getrennt nebeneinander.
+- **Handy:** Alle sechs Lernmodi liegen mit Symbol in einer Zeile.
+- **Neues Programmsymbol.**
+
+Dein Lernfortschritt, deine Notizen und Einstellungen bleiben erhalten.
+
+**Hinweis zur Installation:** Der Installer ist nicht signiert, deshalb kann Windows beim ersten Start
+„Der Computer wurde durch Windows geschützt“ anzeigen. Lade ihn nur von dieser Seite; mit
+`SHA256SUMS.txt` kannst du prüfen, ob die Datei unverändert ist.
+
+---
+
 # Anatomie Lernseite 1.4.1
 
 ## Behoben in 1.4.1

@@ -74,7 +74,7 @@ export async function findHiddenControls(page: Page, selector: string): Promise<
     const problems: string[] = [];
     document.querySelectorAll<HTMLElement>(selector).forEach(element => {
       const style = getComputedStyle(element);
-      if (style.display === "none" || style.visibility === "hidden" || element.closest("[hidden]")) return;
+      if (style.display === "none" || style.visibility === "hidden" || element.closest("[hidden], .sr-only")) return;
       const rect = element.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const label = element.getAttribute("aria-label") || element.textContent?.trim().slice(0, 30) || element.className;

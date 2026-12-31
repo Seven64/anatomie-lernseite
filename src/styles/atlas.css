@@ -1,395 +1,49 @@
-/* ---------------------------------------------------------------------------
-   Cutting controls and interaction polish
-   --------------------------------------------------------------------------- */
-.cut-controls {
-  margin: 0 0 var(--spacing-2);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-primary);
-}
+/* 3D-Ansicht, Navigationswürfel und Strukturdetails */
+.atlas-canvas { display: block; cursor: grab; }
+.atlas-canvas:active { cursor: grabbing; }
 
-.cut-controls-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 42px;
-  padding: 0 var(--spacing-3);
-  color: var(--fg-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-
-.cut-controls-summary::-webkit-details-marker {
-  display: none;
-}
-
-.cut-controls-summary::after {
-  width: 7px;
-  height: 7px;
-  margin-left: var(--spacing-2);
-  border-right: 1.5px solid var(--fg-muted);
-  border-bottom: 1.5px solid var(--fg-muted);
-  content: "";
-  transform: rotate(45deg);
-  transition: transform var(--transition-fast);
-}
-
-.cut-controls[open] .cut-controls-summary::after {
-  transform: rotate(225deg);
-}
-
-.cut-controls-hint {
-  margin-left: auto;
-  color: var(--fg-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-}
-
-.cut-controls-body {
-  display: grid;
-  gap: var(--spacing-1);
-  padding: 0 var(--spacing-2) var(--spacing-3);
-}
-
-.cut-controls-description {
-  padding: 0 var(--spacing-2) var(--spacing-1);
-  color: var(--fg-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.4;
-}
-
-.cut-axis {
-  display: grid;
-  gap: var(--spacing-1);
-  padding: var(--spacing-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.cut-axis.active {
-  border-color: var(--border-light);
-  background: var(--bg-secondary);
-}
-
-.cut-axis-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-2);
-}
-
-.cut-axis-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  cursor: pointer;
-}
-
-.cut-axis-label {
-  color: var(--fg-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-}
-
-.cut-axis-controls {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 28px 60px;
-  align-items: center;
-  gap: 6px;
-}
-
-.cut-axis-enabled {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--accent-primary);
-}
-
-.cut-axis-progress,
-.tree-group-opacity,
-.layer-peel-range {
-  min-width: 0;
-  accent-color: var(--accent-primary);
-  cursor: pointer;
-}
-
-.cut-axis-progress {
-  width: 100%;
-  height: 16px;
-  touch-action: none;
-}
-
-.cut-axis-value {
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.cut-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  color: var(--fg-secondary);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.cut-step:hover {
-  background: var(--bg-hover);
-  color: var(--fg-primary);
-}
-
-.cut-axis-number {
-  width: 100%;
-  min-width: 0;
-  height: 28px;
-  padding: 2px 4px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  color: var(--fg-primary);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  text-align: right;
-}
-
-.cut-controls-description kbd {
-  padding: 0 4px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.cut-reset {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  justify-self: start;
-  min-height: 32px;
-  margin-left: var(--spacing-2);
-  padding: 6px 10px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--fg-secondary);
-  font: inherit;
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
-}
-
-.cut-reset:hover {
-  background: var(--bg-hover);
-  color: var(--fg-primary);
-}
-
-.tree-group-opacity {
-  width: 68px;
-  height: 16px;
-}
-
-.btn:active,
-.btn-icon:active,
-.mode-tab:active,
-.sidebar-tab:active,
-.tree-group-toggle:active,
-.tree-area-toggle:active,
-.tree-subgroup-toggle:active,
-.cut-reset:active {
-  transform: translateY(1px);
-}
-
-.app-layout {
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: 100vh;
-  height: 100dvh;
-}
-
-@media (max-width: 480px) {
-  .cut-reset {
-    justify-self: stretch;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Muskelschichten (Schicht-Slider im Strukturbaum)
-   --------------------------------------------------------------------------- */
-.layer-peel {
-  display: grid;
-  gap: var(--spacing-1);
-  margin: 0 var(--spacing-2) var(--spacing-2) 34px;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-tertiary);
-}
-
-.layer-peel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-2);
-}
-
-.layer-peel-label {
-  color: var(--fg-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-.layer-peel-value {
-  color: var(--fg-muted);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.layer-peel-range {
-  width: 100%;
-  height: 18px;
-}
-
-.layer-peel-range:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.layer-peel-scale {
-  display: flex;
-  justify-content: space-between;
-  color: var(--fg-muted);
-  font-size: 11px;
-}
-
-.layer-peel-ghost {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  color: var(--fg-secondary);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-}
-
-.layer-peel[data-status="computing"] .layer-peel-value {
-  color: var(--accent-primary);
-}
-
-/* ---------------------------------------------------------------------------
-   Ladefortschritt im Atlas
-   --------------------------------------------------------------------------- */
-.loading-progress {
-  width: min(240px, 60%);
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--border);
-}
-
-.loading-progress-bar {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--accent-primary);
-  transition: width var(--transition-fast);
-}
-
-/* ---------------------------------------------------------------------------
-   ViewCube (CAD-Navigation)
-   --------------------------------------------------------------------------- */
-.viewcube {
+.atlas-hover-label {
   position: absolute;
-  top: var(--spacing-3);
-  right: var(--spacing-3);
-  z-index: 4;
-  display: grid;
-  justify-items: center;
-  gap: var(--spacing-1);
-  user-select: none;
+  z-index: 20;
+  max-width: min(280px, calc(100% - 16px));
+  padding: 3px var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  pointer-events: none;
 }
 
-.viewcube-canvas canvas {
-  display: block;
-  width: 112px;
-  height: 112px;
-  border-radius: var(--radius-lg);
-}
+.viewcube { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; justify-items: center; user-select: none; }
+.viewcube-canvas canvas { display: block; }
+.viewcube-buttons { display: flex; }
+.app-layout:has(.info-panel.open) .viewcube { right: calc(var(--panel-width) + var(--space-2)); }
 
-.viewcube-buttons {
+.info-panel {
+  grid-area: main;
+  justify-self: end;
+  z-index: 50;
   display: flex;
-  gap: var(--spacing-1);
+  flex-direction: column;
+  width: var(--panel-width);
+  max-width: 100%;
+  min-height: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  transform: translateX(100%);
+  /* Geschlossen auch unsichtbar, damit die Knöpfe nicht per Tab erreichbar sind. */
+  visibility: hidden;
+  transition: transform var(--time) var(--settle), visibility 0s linear var(--time);
 }
+.info-panel.open { transform: none; visibility: visible; transition: transform var(--time) var(--settle), visibility 0s; }
+.info-panel-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-2) 0 var(--space-3); }
+.info-panel-title { font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); }
+.info-panel-content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-3) var(--space-3); }
+.info-panel-empty { padding: var(--space-3) 0; color: var(--ink-muted); }
 
-.viewcube-buttons button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
-  color: var(--fg-secondary);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-}
-
-.viewcube-buttons button:hover {
-  background: var(--bg-hover);
-  color: var(--fg-primary);
-}
-
-.atlas-canvas {
-  display: block;
-  cursor: grab;
-}
-
-.atlas-canvas:active {
-  cursor: grabbing;
-}
-
-@media (max-width: 768px) {
-  .viewcube-canvas canvas {
-    width: 84px;
-    height: 84px;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Kleinere Ergänzungen
-   --------------------------------------------------------------------------- */
-.modal-divider {
-  margin: var(--spacing-4) 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-}
-
-.modal-button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-}
-
-.about-version {
-  color: var(--fg-muted);
-  font-size: var(--font-size-xs);
-}
+.structure-info { display: grid; gap: var(--space-3); }
+.structure-title { font-size: var(--text-lg); overflow-wrap: break-word; hyphens: auto; text-wrap: wrap; }
+.structure-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.structure-links { display: grid; margin: 0 calc(-1 * var(--space-2)); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.structure-links .btn { justify-content: flex-start; padding: 0 var(--space-2); }
+.structure-links .icon { color: var(--ink-muted); }
