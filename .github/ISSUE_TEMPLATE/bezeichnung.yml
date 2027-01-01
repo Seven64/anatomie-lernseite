@@ -1,0 +1,35 @@
+name: Bezeichnung korrigieren
+description: Ein Name, eine Übersetzung oder eine Zuordnung stimmt nicht
+title: "Bezeichnung: "
+labels: [bug]
+body:
+  - type: input
+    id: struktur
+    attributes:
+      label: Struktur
+      description: Name genau so, wie ihn die App zeigt.
+    validations:
+      required: true
+  - type: dropdown
+    id: art
+    attributes:
+      label: Was stimmt nicht?
+      options:
+        - Deutscher Name
+        - Lateinischer Name
+        - Englischer Name
+        - Körperregion oder System
+        - Lage oder Form im Modell
+    validations:
+      required: true
+  - type: input
+    id: richtig
+    attributes:
+      label: Richtig wäre
+    validations:
+      required: true
+  - type: input
+    id: quelle
+    attributes:
+      label: Quelle
+      placeholder: z. B. Terminologia Anatomica oder Lehrbuch mit Seite

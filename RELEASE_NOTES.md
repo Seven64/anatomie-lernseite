@@ -1,3 +1,16 @@
+# Anatomie Lernseite 2.0.1
+
+- **Neues Logo:** ein Brustkorb mit Wirbelsäule, in der App, auf der Website, als Programmsymbol und im Installer.
+- **Neue Projektseite auf GitHub** mit aktuellen Bildern, kurzer Anleitung und englischer Fassung.
+
+An den Lernfunktionen hat sich nichts geändert. Dein Lernfortschritt, deine Notizen und Einstellungen bleiben erhalten.
+
+**Hinweis zur Installation:** Der Installer ist nicht signiert, deshalb kann Windows beim ersten Start
+„Der Computer wurde durch Windows geschützt“ anzeigen. Lade ihn nur von dieser Seite; mit
+`SHA256SUMS.txt` kannst du prüfen, ob die Datei unverändert ist.
+
+---
+
 # Anatomie Lernseite 2.0.0
 
 ## Neu in 2.0

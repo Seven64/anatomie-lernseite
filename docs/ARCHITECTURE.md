@@ -1,7 +1,7 @@
 # Architektur
 
 Diese Seite beschreibt Aufbau, Datenfluss und die wichtigsten Algorithmen der
-Anatomie Lernseite. Einstieg für Nutzer und Befehle: [README](../README.md).
+Anatomie Lernseite. Einstieg: [README](../README.md), Befehle: [ENTWICKLUNG.md](ENTWICKLUNG.md).
 
 ## Überblick
 
@@ -112,7 +112,7 @@ transparent dargestellt; bei „Wo ist …?“ bleibt das Modell unverändert.
 - Content-Security-Policy (`nginx-security-headers.conf`) erlaubt nur `'self'` plus
   `'wasm-unsafe-eval'` für den Draco-Decoder. Neue externe Ressourcen erfordern eine
   Anpassung.
-- Electron liefert `dist/` über einen lokalen Server auf `127.0.0.1` aus.
+- Electron liefert `dist/` über das eigene Protokoll `app://anatomie/` aus, ohne Netzwerk-Port.
 
 ## Leistung der 3D-Ansichten
 

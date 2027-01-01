@@ -1,0 +1,19 @@
+# Text liegt im Repository immer mit LF
+* text=auto
+
+# Diese Dateien brauchen auch nach einem Checkout unter Windows LF
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+
+*.png binary
+*.ico binary
+*.bmp binary
+*.glb binary
+*.wasm binary
+
+# Erzeugte und fremde Dateien zählen nicht zur Sprachstatistik
+public/vendor/** linguist-vendored
+public/structures.json linguist-generated
+package-lock.json linguist-generated
+docs/assets/*.svg linguist-generated

@@ -30,6 +30,11 @@ ohne Attribut entscheidet das Betriebssystem. Three.js liest Farben über `readC
 Die Markierung im 3D-Modell bleibt violett (`HIGHLIGHT_COLOR` in `utils/three.ts`): Teal wäre neben Venen, Nerven und
 Lymphgefäßen schlecht zu unterscheiden.
 
+## Zeichen
+
+Ein Brustkorb: Bogen mit zwei Rippenpaaren, in der Mitte die Wirbelsäule. In der Oberfläche einfarbig (`renderLogoMark()`), als
+Programmsymbol weiß auf Teal mit korallroter Wirbelsäule. Korall kommt nur dort vor. Dateien und Erzeugung: [assets/README.md](assets/README.md).
+
 ## Aufbau
 
 - **Titelzeile:** Programmzeichen (einfarbig), Suche (Strg+K), Thema, Einstellungen. Darunter die Lernmodi als Unterstrich-Reiter.
