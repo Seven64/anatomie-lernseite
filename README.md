@@ -129,7 +129,7 @@ Auswertung. Die Windows-App fragt beim Start bei GitHub nach einer neuen Version
 
 - **Kein Framework.** Die Oberfläche ist reines TypeScript, die 3D-Ansicht nutzt Three.js und gezielte Raycasts mit three-mesh-bvh.
 - **Gezeichnet wird nur bei Änderungen**, gleiche Materialien werden zusammengefasst. Das hält auch schwache Rechner flüssig.
-- **Nichts kommt von fremden Servern.** Modelle, Decoder und Schriften liegen bei, die Content-Security-Policy lässt sonst nichts zu.
+- **Nichts kommt von fremden Servern.** Modelle und Decoder liegen bei, als Schrift dient die des Systems.
 
 <details>
 <summary><b>Aus dem Quellcode bauen und testen</b></summary>
