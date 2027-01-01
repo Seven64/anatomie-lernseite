@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.1] – 2027-01-01
+
+### Hinzugefügt
+- Seitenbild im Windows-Installer mit dem neuen Zeichen.
+- Repository: englische README, Entwicklerdoku, Social Preview, Schaubilder, Vorlagen für Issues und Pull Requests, Hinweise zu
+  Sicherheitsmeldungen.
+- `npm run brand` und `npm run brand:images` erzeugen Logo, Symbole und README-Bilder ohne weitere Grafikprogramme
+  (ersetzt `scripts/make-icon.sh`).
+
+### Geändert
+- Neues Zeichen, ein Brustkorb mit Wirbelsäule, in App, Website, Installer und Store-Kacheln.
+- README neu gegliedert, ausführliche Entwicklerteile stehen in `docs/ENTWICKLUNG.md`.
+
 ## [2.0.0] – 2026-12-31
 
 ### Hinzugefügt

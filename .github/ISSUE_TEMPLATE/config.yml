@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden
+    url: https://github.com/Seven64/anatomie-lernseite/security/policy
+    about: Bitte nicht als öffentliches Issue beschreiben.
+  - name: Dokumentation
+    url: https://github.com/Seven64/anatomie-lernseite#dokumentation
+    about: Bedienung, Installation und Entwicklung.

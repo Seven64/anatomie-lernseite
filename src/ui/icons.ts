@@ -44,7 +44,7 @@ export function renderIcon(name: IconName, size = 16, extraClass = ""): string {
 
 /** Programmzeichen, in der Oberfläche einfarbig: Der Akzent gehört der Bedienung. Geometrie wie public/logo.svg. */
 export function renderLogoMark(size = 20): string {
-  return `<svg class="icon" width="${size}" height="${size}" viewBox="8 4 48 52" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="32" cy="13" r="6.5" fill="currentColor" stroke="none"/><path d="M14 51V43a18 17 0 0 1 36 0v8" stroke-linecap="butt"/><path d="M32 36v.1M32 43.5v.1M32 51v.1"/></svg>`;
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="6 4 52 56" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true" focusable="false"><path d="M12 51V29a20 20 0 0 1 40 0V51"/><path d="M12 31H24M40 31H52M12 42H24M40 42H52" stroke-width="5"/><path d="M32 22V56" stroke-linecap="round"/></svg>`;
 }
 
 /** Rückmeldung mit Symbol und Text auf getönter Fläche – nie nur über Farbe. */

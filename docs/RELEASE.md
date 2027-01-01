@@ -37,7 +37,9 @@ Artefakte bereit), aber nichts veröffentlicht – ideal, um einen Branch vor de
 ```bash
 gh workflow run release.yml --ref <branch>                 # Probelauf
 gh workflow run release.yml --ref main -f dry_run=false    # echtes Release nachholen
-``` Ein bereits vorhandenes Release wird nicht überschrieben;
+```
+
+Ein bereits vorhandenes Release wird nicht überschrieben;
 zum Neubau das Release (und ggf. Tag) vorher auf GitHub löschen.
 
 ## Code-Signing und SmartScreen

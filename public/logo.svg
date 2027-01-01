@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Anatomie Lernseite</title>
   <rect width="64" height="64" rx="14" fill="#0E7569"/>
-  <!-- Kopf und Schultergürtel -->
-  <circle cx="32" cy="17.5" r="5.5" fill="#FFFFFF"/>
-  <path d="M17 49V42.5a15 14.5 0 0 1 30 0V49" fill="none" stroke="#FFFFFF" stroke-width="4.8"/>
-  <!-- Wirbelsäule -->
-  <path d="M32 37v.1M32 43.2v.1M32 49.4v.1" fill="none" stroke="#FF6B4A" stroke-width="4.8" stroke-linecap="round"/>
+  <g transform="translate(6.4 4.6) scale(.8)" fill="none" stroke="#FFFFFF" stroke-width="6">
+    <!-- Brustkorb mit zwei Rippenpaaren -->
+    <path d="M12 51V29a20 20 0 0 1 40 0V51"/>
+    <path d="M12 31H24M40 31H52M12 42H24M40 42H52" stroke-width="5"/>
+    <!-- Wirbelsäule -->
+    <path d="M32 22V56" stroke="#FF6B4A" stroke-linecap="round"/>
+  </g>
 </svg>

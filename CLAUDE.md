@@ -24,7 +24,9 @@ npm run typecheck      # nur tsc (src + tests)
 npm test               # Vitest-Unit-Tests (tests/)
 npm run test:e2e       # Browser-Tests (Playwright, vorher npm run build)
 npm run check          # typecheck + test + data:export (= CI)
-npm run icon           # build/icon.ico aus public/logo.svg (rsvg-convert + magick)
+npm run icon           # build/ (ico, Store-Kacheln, Installer-Bild) aus public/logo.svg
+npm run brand          # dazu docs/assets (Logo, Banner, Schaubilder; Windows, Python + fonttools)
+npm run brand:images   # Bilder der README in docs/images (vorher npm run build)
 npm run desktop:dir    # Electron-App ungepackt nach release/
 npm run desktop:store  # Paket für den Microsoft Store (docs/RELEASE.md)
 npm run data:regions   # Strukturen Körperregionen zuordnen
@@ -60,20 +62,20 @@ src/
     atlas/                 AtlasScene, ModelRegistry, CuttingPlanes, MuscleLayers, ViewCube,
                            StaticBatches, cuttingMath + layerAssignment (rein, getestet)
 tests/                     Vitest
-docs/                      ARCHITECTURE.md, RELEASE.md
+docs/                      ENTWICKLUNG, ARCHITECTURE, DESIGN, RELEASE; assets/, images/
 public/
   models/<system>/<system>.glb   Draco-komprimierte Modelle (9 Systeme)
   structures.json                Strukturmetadaten (~1,7 MB)
   vendor/draco/                  lokaler Draco-Decoder (kein CDN)
   licenses/                      Lizenztexte für die App
-desktop/main.cjs           Electron-Hauptprozess mit lokalem Static-Server (127.0.0.1)
+desktop/main.cjs           Electron-Hauptprozess (eigenes Protokoll app://anatomie/)
 installer/license_de.html  Lizenzseite im NSIS-Installer
-build/icon.ico             App-/Installer-Icon (aus public/logo.svg erzeugt)
+build/                     Icon, Installer-Bild, Store-Kacheln (aus public/logo.svg erzeugt)
 nginx.conf                 nginx-Server für das Docker-Image
 nginx-security-headers.conf  Security-Header/CSP (in nginx.conf eingebunden)
 scripts/
   export-data.js           Daten-Check (Node)
-  make-icon.sh             Logo → icon.ico
+  brand/                   Logo, Banner, Symbole, README-Bilder (docs/assets/README.md)
   blender/                 Blender-Python: export_gltf.py + Debug-Helfer
 .github/workflows/         ci.yml, release.yml (Tag v*), deploy-pages.yml
 release/                   Build-Ausgaben (Installer, Web-ZIPs) – gitignored
@@ -103,6 +105,9 @@ _source/                   Z-Anatomy-Quelldaten (Startup.blend) – gitignored
   über `getPropertyValue()` (liefert dort den unaufgelösten Ausdruck). Gestaltungsregeln: `docs/DESIGN.md`.
 - **Regionen:** `structure.region` erzeugt `npm run data:regions` (`scripts/regions/`), nach jedem
   Blender-Export erneut ausführen. „multiple“ = übergreifende Strukturen.
+- **Logo:** Das Zeichen steht in `public/logo.svg`, `renderLogoMark()` (`src/ui/icons.ts`) und `scripts/brand/render.py`;
+  Änderungen an allen drei Stellen, danach `npm run brand`. Erzeugte Bilder nie von Hand ändern.
+- **README zweisprachig:** `README.md` und `README.en.md` gemeinsam pflegen.
 - **Relative Pfade:** `vite.config.ts` nutzt `base: './'`, Fetches laufen über `./…`.
   Das ist nötig für GitHub Pages (Unterpfad) und Electron. Keine absoluten `/`-Pfade einführen.
 - **Blender-Skripte** werden aus dem Projekt-Root gestartet; Pfade darin

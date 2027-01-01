@@ -1,6 +1,6 @@
 {
   "name": "anatomie-lernseite",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Interaktive Anatomie-Lernseite mit 3D-Modellen",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -17,7 +17,9 @@
     "desktop:win": "npm run build && electron-builder --win nsis",
     "desktop:store": "npm run build && electron-builder --win appx --publish never",
     "data:export": "node scripts/export-data.js",
-    "icon": "sh scripts/make-icon.sh",
+    "icon": "node scripts/brand/render-png.mjs",
+    "brand": "python scripts/brand/render.py && npm run icon",
+    "brand:images": "node scripts/brand/screenshots.mjs",
     "test:blender": "blender --background --python scripts/blender/export_gltf.py",
     "data:regions": "node scripts/assign-regions.mjs",
     "data:sync": "node scripts/sync-structures.js",
