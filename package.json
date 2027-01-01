@@ -84,9 +84,9 @@
     },
     "appx": {
       "applicationId": "AnatomieLernseite",
-      "identityName": "Seven64.AnatomieLernseite",
-      "publisher": "CN=Seven64",
-      "publisherDisplayName": "Seven64",
+      "identityName": "PlaNetIT.AnatomieLernseite",
+      "publisher": "CN=6B60EC61-8278-416D-89A4-58EE564076D9",
+      "publisherDisplayName": "PlaNet IT",
       "displayName": "Anatomie Lernseite",
       "backgroundColor": "transparent",
       "languages": [
