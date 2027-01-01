@@ -56,10 +56,11 @@ erstelltes Zertifikat ändert daran nichts. Die Wege laut
 | OV-Zertifikat | ca. 150–300 $/Jahr | wie oben |
 | Azure Artifact Signing | ca. 10 $/Monat | wie oben; Privatpersonen nur in den USA und Kanada |
 
-**Microsoft Store:** kostenloses Entwicklerkonto anlegen, App-Namen reservieren und die Werte aus
-„Produktidentität“ in `package.json` unter `build.appx` eintragen (`identityName`, `publisher`,
-`publisherDisplayName` sind bisher Platzhalter). Dann `npm run desktop:store` ausführen und
-`release/Anatomie-Lernseite-Store-<version>.appx` im Partner Center hochladen.
+**Microsoft Store:** Die App ist im Partner Center als „Anatomie Lernseite“ reserviert (Store-ID `9NLRQV2TQKPG`).
+Die Werte aus „Produktidentität“ stehen in `package.json` unter `build.appx` (`identityName`, `publisher`,
+`publisherDisplayName`) und müssen genau so bleiben, sonst lehnt der Store das Paket ab.
+`npm run desktop:store` ausführen und `release/Anatomie-Lernseite-Store-<version>.appx` im Partner Center
+hochladen. Das Paket ist absichtlich unsigniert, Microsoft signiert es nach der Prüfung.
 
 **Zertifikat als PFX:** `CSC_LINK` (Base64) und `CSC_KEY_PASSWORD` als **Repository-Secrets**
 hinterlegen; `release.yml` signiert dann automatisch. Zertifikate gehören niemals ins Repository.
